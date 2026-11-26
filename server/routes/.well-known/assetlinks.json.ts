@@ -1,5 +1,12 @@
+/**
+ * App Links (Android) — https://docs.flutter.dev/cookbook/navigation/set-up-app-links
+ * Servi sur https://casanayo.com/.well-known/assetlinks.json
+ * Package: com.casa.casa.casa
+ * SHA-256: upload keystore + Play App Signing (console Play → App Integrity)
+ */
 export default defineEventHandler((event) => {
   setHeader(event, 'Content-Type', 'application/json')
+  setHeader(event, 'Cache-Control', 'public, max-age=300')
   return [
     {
       relation: ['delegate_permission/common.handle_all_urls'],
