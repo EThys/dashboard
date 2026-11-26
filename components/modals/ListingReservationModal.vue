@@ -1,152 +1,178 @@
 <script setup lang="ts">
-import { X, Loader2, Calendar, MessageSquare, Info } from 'lucide-vue-next'
-import { Button, Input, Label } from '@/components/ui'
-import ClockTimePicker from '@/components/front/ClockTimePicker.vue'
+import { X } from 'lucide-vue-next'
+import StayBookingWizard from '@/components/front/StayBookingWizard.vue'
+import StayDayPicker from '@/components/front/StayDayPicker.vue'
+import { Button, Label } from '@/components/ui'
 import { useAuthStore } from '@/stores/auth'
 import { useReservationStore } from '@/stores/reservations'
 import { toast } from 'vue-sonner'
 
 const props = defineProps<{
-    isOpen: boolean
-    listingId: number
-    listingTitle: string
-    type: 'vacance' | 'chambre' | 'standard'
+  isOpen: boolean
+  listingId: number
+  listingTitle: string
+  type: 'vacance' | 'chambre' | 'standard'
 }>()
 
 const emit = defineEmits(['close', 'success'])
 
 const authStore = useAuthStore()
 const resStore = useReservationStore()
-
 const isHotelRoom = computed(() => props.type === 'chambre')
-
 const isLoading = ref(false)
-const form = reactive({
-    startDate: new Date().toISOString().split('T')[0],
-    endDate: '',
-    arrivalTime: '14:00:00',
-    message: '',
-    type: 'STANDARD' as 'STANDARD' | 'VIP' | 'PREMIUM'
+
+const simpleForm = reactive({
+  startDate: '',
+  endDate: '',
+  message: '',
 })
 
-const handleSubmit = async () => {
-    if (!authStore.isAuthenticated || !authStore.user) {
-        toast.error("Veuillez vous connecter pour réserver.")
-        return
-    }
+watch(
+  () => props.isOpen,
+  (open) => {
+    if (!open) return
+    simpleForm.startDate = ''
+    simpleForm.endDate = ''
+    simpleForm.message = ''
+  },
+)
 
-    if (!authStore.user?.certified) {
-        toast.error("Certification requise", {
-            description: "Vous devez certifier votre compte pour effectuer une réservation."
-        })
-        return navigateTo('/compte/certification-requise')
-    }
+function shortTime(value: string) {
+  const [h = '00', m = '00'] = String(value || '').split(':')
+  return `${h.padStart(2, '0')}:${m.padStart(2, '0')}`
+}
 
-    if (!form.endDate) {
-        form.endDate = form.startDate
-    }
+async function ensureAuth() {
+  if (!authStore.isAuthenticated || !authStore.user) {
+    toast.error('Veuillez vous connecter pour réserver.')
+    return false
+  }
+  if (!authStore.user?.certified) {
+    toast.error('Certification requise', {
+      description: 'Vous devez certifier votre compte pour effectuer une réservation.',
+    })
+    navigateTo('/compte/certification-requise')
+    return false
+  }
+  return true
+}
 
-    isLoading.value = true
-    try {
-        const res = await resStore.createReservation(props.type, props.listingId, {
-            startDate: form.startDate,
-            endDate: form.endDate,
-            message: form.message,
-            type: form.type,
-            reservationHeure: isHotelRoom.value
-                ? form.arrivalTime
-                : new Date().toLocaleTimeString('fr-FR', { hour12: false })
-        })
-
-        if (res.success) {
-            toast.success("Demande de réservation envoyée !", {
-                description: "Votre demande a été transmise avec succès. Vous recevrez une confirmation sous peu."
-            })
-            emit('success')
-            emit('close')
-        } else {
-            toast.error(res.message || "Impossible d'envoyer la réservation.")
-        }
-    } catch (e: any) {
-        toast.error("Une erreur technique est survenue.")
-    } finally {
-        isLoading.value = false
+async function onHotelSubmit(payload: {
+  startDate: string
+  endDate: string
+  arrivalTime: string
+  departureTime: string
+  message: string
+}) {
+  if (!(await ensureAuth())) return
+  isLoading.value = true
+  try {
+    const scheduleNote = `Arrivée prévue ${shortTime(payload.arrivalTime)} · Départ prévu ${shortTime(payload.departureTime)}`
+    const message = [payload.message.trim(), scheduleNote].filter(Boolean).join('\n\n')
+    const res = await resStore.createReservation(props.type, props.listingId, {
+      startDate: payload.startDate,
+      endDate: payload.endDate,
+      message,
+      type: 'STANDARD',
+      reservationHeure: payload.arrivalTime,
+    })
+    if (res.success) {
+      toast.success('Demande de réservation envoyée !')
+      emit('success')
+      emit('close')
+    } else {
+      toast.error(res.message || 'Impossible d’envoyer la réservation.')
     }
+  } catch {
+    toast.error('Une erreur technique est survenue.')
+  } finally {
+    isLoading.value = false
+  }
+}
+
+async function onSimpleSubmit() {
+  if (!(await ensureAuth())) return
+  if (!simpleForm.startDate || !simpleForm.endDate) {
+    toast.error('Choisissez les dates du séjour.')
+    return
+  }
+  isLoading.value = true
+  try {
+    const res = await resStore.createReservation(props.type, props.listingId, {
+      startDate: simpleForm.startDate,
+      endDate: simpleForm.endDate,
+      message: simpleForm.message,
+      type: 'STANDARD',
+      reservationHeure: '09:00:00',
+    })
+    if (res.success) {
+      toast.success('Demande de réservation envoyée !')
+      emit('success')
+      emit('close')
+    } else {
+      toast.error(res.message || 'Impossible d’envoyer la réservation.')
+    }
+  } catch {
+    toast.error('Une erreur technique est survenue.')
+  } finally {
+    isLoading.value = false
+  }
 }
 </script>
 
 <template>
-  <div v-if="isOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <!-- Backdrop -->
-      <div @click="$emit('close')" class="absolute inset-0 bg-black/60 backdrop-blur-md animate-in fade-in transition-opacity"></div>
-      
-      <!-- Modal Content -->
-      <div class="relative bg-white dark:bg-slate-950 w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[2rem] shadow-2xl border border-border animate-in zoom-in-95 duration-200">
-          <!-- Header -->
-          <div class="p-6 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
-              <div>
-                  <h2 class="text-xl font-black text-slate-800">Finaliser la réservation</h2>
-                  <p class="text-xs font-bold text-primary uppercase tracking-widest mt-1">{{ listingTitle }}</p>
-              </div>
-              <button @click="$emit('close')" class="p-2 rounded-xl hover:bg-slate-100 transition-colors text-slate-400">
-                  <X class="h-5 w-5" />
-              </button>
-          </div>
+  <div v-if="isOpen" class="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-md" @click="$emit('close')" />
 
-          <form @submit.prevent="handleSubmit" class="p-8 space-y-6">
-               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Date Début -->
-                    <div class="space-y-2">
-                        <Label class="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                             <Calendar class="size-3" /> Date de début
-                        </Label>
-                        <Input type="date" v-model="form.startDate" required class="h-12 rounded-xl" />
-                    </div>
-
-                    <!-- Date Fin -->
-                    <div class="space-y-2">
-                         <Label class="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                             <Calendar class="size-3" /> Date de fin
-                        </Label>
-                        <Input type="date" v-model="form.endDate" :min="form.startDate" class="h-12 rounded-xl" />
-                    </div>
-               </div>
-
-               <div v-if="isHotelRoom" class="space-y-2">
-                    <Label class="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                        <Calendar class="size-3" /> Heure d’arrivée
-                    </Label>
-                    <ClockTimePicker v-model="form.arrivalTime" />
-               </div>
-
-               <!-- Message -->
-               <div class="space-y-2">
-                    <Label class="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                        <MessageSquare class="size-3" /> Message ou demande spéciale
-                    </Label>
-                    <textarea 
-                      v-model="form.message" 
-                      class="flex min-h-[100px] w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-all font-medium"
-                      placeholder="Ex: J'aimerais confirmer la disponibilité pour un groupe de 5 personnes..."
-                    ></textarea>
-               </div>
-
-               <!-- Info Note -->
-               <div class="flex gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-100 text-amber-700">
-                    <Info class="size-5 shrink-0" />
-                    <p class="text-[11px] font-bold leading-relaxed">
-                        Cette demande n'est pas un paiement immédiat. L'hôte vérifiera la disponibilité avant de confirmer definitivement votre séjour.
-                    </p>
-               </div>
-
-               <div class="pt-4 flex gap-4">
-                   <Button type="button" variant="ghost" @click="$emit('close')" class="flex-1 h-14 rounded-xl font-bold">Annuler</Button>
-                   <Button type="submit" :disabled="isLoading" class="flex-[2] h-14 rounded-xl bg-primary hover:bg-primary/90 text-white font-black text-lg shadow-xl shadow-primary/20 transition-all">
-                       <Loader2 v-if="isLoading" class="mr-2 h-5 w-5 animate-spin" />
-                       {{ isLoading ? 'Envoi...' : 'Confirmer la demande' }}
-                   </Button>
-               </div>
-          </form>
+    <div class="relative max-h-[94vh] w-full overflow-y-auto rounded-t-[1.75rem] bg-background shadow-2xl sm:max-w-3xl sm:rounded-[1.75rem]">
+      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-border/50 bg-background/95 px-5 py-4 backdrop-blur">
+        <div>
+          <h2 class="text-lg font-black text-foreground">Finaliser la réservation</h2>
+          <p class="text-xs font-bold uppercase tracking-widest text-primary">{{ listingTitle }}</p>
+        </div>
+        <button type="button" class="rounded-xl p-2 text-muted-foreground hover:bg-muted" @click="$emit('close')">
+          <X class="h-5 w-5" />
+        </button>
       </div>
+
+      <div class="p-4 sm:p-6">
+        <StayBookingWizard
+          v-if="isHotelRoom"
+          :submitting="isLoading"
+          @submit="onHotelSubmit"
+        />
+
+        <form v-else class="mx-auto max-w-xl space-y-5" @submit.prevent="onSimpleSubmit">
+          <div class="space-y-2">
+            <Label class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Date de début</Label>
+            <StayDayPicker v-model="simpleForm.startDate" />
+          </div>
+          <div class="space-y-2">
+            <Label class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Date de fin</Label>
+            <StayDayPicker v-model="simpleForm.endDate" :after-date="simpleForm.startDate" />
+          </div>
+          <div class="space-y-2">
+            <Label class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Message</Label>
+            <textarea
+              v-model="simpleForm.message"
+              class="min-h-[100px] w-full rounded-2xl border border-input bg-background px-4 py-3 text-sm"
+              placeholder="Précisez votre demande…"
+            />
+          </div>
+          <div class="flex gap-3 pt-2">
+            <Button type="button" variant="ghost" class="h-12 flex-1 rounded-xl font-bold" @click="$emit('close')">
+              Annuler
+            </Button>
+            <Button
+              type="submit"
+              class="h-12 flex-[2] rounded-xl font-bold"
+              :disabled="isLoading || !simpleForm.startDate || !simpleForm.endDate"
+            >
+              Confirmer
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>

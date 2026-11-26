@@ -334,7 +334,7 @@ export const useReservationStore = defineStore('reservations', {
                 endDate: details.endDate,
                 message: details.message || 'Demande de réservation via Dashboard',
                 type: details.type || 'STANDARD',
-                reservationHeure: details.reservationHeure || new Date().toLocaleTimeString('fr-FR', { hour12: false })
+                reservationHeure: details.reservationHeure || '14:00:00'
             }
 
             // Map ID based on type and adjust payload
