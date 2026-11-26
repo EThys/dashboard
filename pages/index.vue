@@ -1,22 +1,20 @@
 <script setup lang="ts">
 import Hero from '~/components/front/Hero.vue'
-import HowItWorks from '~/components/front/HowItWorks.vue'
 import CombinedCategories from '~/components/front/CombinedCategories.vue'
-import About from '~/components/front/About.vue'
-import Services from '~/components/front/Services.vue'
-import AllServices from '~/components/front/AllServices.vue'
 import FeaturedProperties from '~/components/front/FeaturedProperties.vue'
-import AppDownload from '~/components/front/AppDownload.vue'
+import AllServices from '~/components/front/AllServices.vue'
 import PropertySection from '~/components/front/PropertySection.vue'
+import PromoStrip from '~/components/front/PromoStrip.vue'
 import AgenciesShowcase from '~/components/front/AgenciesShowcase.vue'
-import { usePropertyStore } from '@/stores/properties'
+import HowItWorks from '~/components/front/HowItWorks.vue'
+import AppDownload from '~/components/front/AppDownload.vue'
 import SectionShimmer from '~/components/front/SectionShimmer.vue'
+import { usePropertyStore } from '@/stores/properties'
 
 definePageMeta({
   layout: 'default'
 })
 
-// ─── SEO ─────────────────────────────────────────────────────────────────────
 useSeoMeta({
   title: 'Accueil',
   ogTitle: 'CasaNayo — Immobilier & Services n°1 en RDC',
@@ -55,6 +53,7 @@ useHead({
 
 const config = useRuntimeConfig()
 const propertyStore = usePropertyStore()
+const apiBase = config.public.apiBase as string
 
 const hasHomeListings = computed(() =>
   propertyStore.getTerrains.length > 0 ||
@@ -64,28 +63,26 @@ const hasHomeListings = computed(() =>
   propertyStore.getFuneraires.length > 0
 )
 
-// Fetch all property types for homepage sections
-/** CSR uniquement : évite de bloquer le SSR / Suspense si le proxy API ne répond pas */
 const { pending: isLoadingProp } = useAsyncData(
-    'home-properties',
-    async () => {
-        await Promise.all([
-            propertyStore.fetchTerrains(config.public.apiBase),
-            propertyStore.fetchFuneraires(config.public.apiBase),
-            propertyStore.fetchFestives(config.public.apiBase),
-            propertyStore.fetchBureaux(config.public.apiBase),
-            propertyStore.fetchHotels(config.public.apiBase),
-        ])
-        return { loaded: true as const }
-    },
-    { lazy: true, server: false }
+  'home-properties',
+  async () => {
+    await Promise.all([
+      propertyStore.fetchHotels(apiBase, { includeRooms: true }),
+      propertyStore.fetchFestives(apiBase),
+      propertyStore.fetchTerrains(apiBase),
+      propertyStore.fetchBureaux(apiBase),
+      propertyStore.fetchFuneraires(apiBase),
+    ])
+    return { loaded: true as const }
+  },
+  { lazy: true, server: false }
 )
-</script> 
+</script>
 
 <template>
   <div>
     <Hero />
-    
+
     <div class="reveal"><CombinedCategories /></div>
     <PromoStrip />
 
@@ -93,58 +90,58 @@ const { pending: isLoadingProp } = useAsyncData(
     <div class="reveal"><AllServices /></div>
 
     <div v-if="isLoadingProp && !hasHomeListings">
-        <SectionShimmer v-for="i in 2" :key="i" />
+      <SectionShimmer v-for="i in 2" :key="i" />
     </div>
 
-        <!-- Property Sections -->
-        <div v-if="propertyStore.getTerrains && propertyStore.getTerrains.length" class="reveal">
-            <PropertySection 
-                title="Terrains" 
-                subtitle="Construisez votre rêve"
-                :items="propertyStore.getTerrains"
-                typeId="Terrain"
-            />
-        </div>
+    <div v-if="propertyStore.getHotels.length" class="reveal">
+      <PropertySection
+        title="Hôtels"
+        subtitle="Séjour Inoubliable"
+        :items="propertyStore.getHotels"
+        typeId="Hotel"
+      />
+    </div>
 
-        <div v-if="propertyStore.getBureaux && propertyStore.getBureaux.length" class="reveal">
-            <PropertySection 
-                title="Bureaux" 
-                subtitle="Espace de travail"
-                :items="propertyStore.getBureaux"
-                typeId="Bureau"
-            />
-        </div>
+    <div v-if="propertyStore.getFestives.length" class="reveal">
+      <PropertySection
+        title="Salles de Fête"
+        subtitle="Célébrez en grand"
+        :items="propertyStore.getFestives"
+        typeId="Salle de fête"
+      />
+    </div>
 
-        <div v-if="propertyStore.getHotels && propertyStore.getHotels.length" class="reveal">
-            <PropertySection 
-                title="Hôtels" 
-                subtitle="Séjour Inoubliable"
-                :items="propertyStore.getHotels"
-                typeId="Hotel"
-            />
-        </div>
+    <div v-if="propertyStore.getTerrains.length" class="reveal">
+      <PropertySection
+        title="Terrains"
+        subtitle="Construisez votre rêve"
+        :items="propertyStore.getTerrains"
+        typeId="Terrain"
+      />
+    </div>
 
-        <div v-if="propertyStore.getFestives && propertyStore.getFestives.length" class="reveal">
-            <PropertySection 
-                title="Salles de Fête" 
-                subtitle="Célébrez en grand"
-                :items="propertyStore.getFestives"
-                typeId="Salle de fête"
-            />
-        </div>
+    <div v-if="propertyStore.getBureaux.length" class="reveal">
+      <PropertySection
+        title="Bureaux"
+        subtitle="Espace de travail"
+        :items="propertyStore.getBureaux"
+        typeId="Bureau"
+      />
+    </div>
 
-        <div class="reveal">
-            <AgenciesShowcase />
-        </div>
+    <div class="reveal">
+      <AgenciesShowcase />
+    </div>
 
-        <div v-if="propertyStore.getFuneraires && propertyStore.getFuneraires.length" class="reveal">
-            <PropertySection 
-                title="Espaces Funéraires" 
-                subtitle="Services"
-                :items="propertyStore.getFuneraires"
-                typeId="Espace funéraire"
-            />
-        </div>
+    <div v-if="propertyStore.getFuneraires.length" class="reveal">
+      <PropertySection
+        title="Espaces Funéraires"
+        subtitle="Services"
+        :items="propertyStore.getFuneraires"
+        typeId="Espace funéraire"
+      />
+    </div>
+
     <div class="reveal"><HowItWorks /></div>
     <div class="reveal"><AppDownload /></div>
   </div>

@@ -3,7 +3,7 @@ import { MapPin, BedDouble, Bath, Maximize, Heart, Share2, Calendar, CheckCircle
 import { Button } from '@/components/ui'
 import { usePropertyStore } from '@/stores/properties'
 import { formatCurrency, getCurrencyLabel } from '@/utils/currency'
-import { lowestHotelRoomOffer } from '@/utils/hotelStartingPrice'
+import { collectHotelRoomsForOffer, lowestHotelRoomOffer } from '@/utils/hotelStartingPrice'
 import PropertyCardShimmer from '@/components/front/PropertyCardShimmer.vue'
 import CasaLoader from '@/components/ui/CasaLoader.vue'
 import { propertyPublicPath } from '@/utils/propertyLink'
@@ -233,11 +233,9 @@ const properties = computed(() => {
      }
     
     const isHotel = item._category === 'hotel'
-    const embeddedRooms = Array.isArray(item.structure)
-        ? item.structure.map((row: any) => row?.chambre).filter(Boolean)
-        : []
-    const listedRooms = propertyStore.hotelRooms.filter((room) => Number(room.hotelId) === Number(id))
-    const hotelOffer = isHotel ? lowestHotelRoomOffer(embeddedRooms.length ? embeddedRooms : listedRooms) : null
+    const hotelOffer = isHotel
+        ? lowestHotelRoomOffer(collectHotelRoomsForOffer(item.structure, propertyStore.hotelRooms, Number(id)))
+        : null
     const currencyCode = hotelOffer?.currencyCode || item.devise?.code || 'USD'
     const priceVal = asPrice(isHotel ? hotelOffer?.amount : p.price)
     const priceDisplay = isHotel

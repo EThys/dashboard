@@ -7,7 +7,7 @@ import { propertyPublicPath } from '@/utils/propertyLink'
 import { getPublicListingStatus } from '@/utils/listingAvailability'
 import { getPublicTransactionBadgeLabel, isLocationTransactionType } from '@/utils/transactionDisplay'
 import { formatListingPlace } from '@/utils/propertyNormalizer'
-import { lowestHotelRoomOffer } from '@/utils/hotelStartingPrice'
+import { collectHotelRoomsForOffer, lowestHotelRoomOffer } from '@/utils/hotelStartingPrice'
 import { usePropertyStore } from '@/stores/properties'
 import { byNewest, propertyStamp } from '@/utils/recentFirst'
 
@@ -46,11 +46,8 @@ const normalizeItem = (item: any) => {
         addr = p.address
         img = p.image
         const loc = formatListingPlace(p) || 'RDC'
-        const embedded = Array.isArray(item.structure)
-            ? item.structure.map((row: any) => row?.chambre).filter(Boolean)
-            : []
-        const listed = propertyStore.hotelRooms.filter((room) => Number(room.hotelId) === Number(p?.id))
-        const offer = lowestHotelRoomOffer(embedded.length ? embedded : listed)
+        const rooms = collectHotelRoomsForOffer(item.structure, propertyStore.hotelRooms, Number(p?.id))
+        const offer = lowestHotelRoomOffer(rooms)
         return {
             id: p?.id || p?.propertyId || 0,
             kind: 'hotel',
@@ -250,14 +247,17 @@ onUnmounted(() => {
                       </div>
                     </div>
                     <img 
-                      :src="item.image" 
+                      :src="item.image"
+                      :alt="item.title || ''"
+                      loading="lazy"
+                      decoding="async"
                       class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                     
                     <!-- Publisher Profile Image -->
                     <div v-if="item.publisherImage" class="absolute top-4 right-4 rounded-full border-2 border-white overflow-hidden h-12 w-12 bg-white/10 backdrop-blur-sm flex items-center justify-center">
-                        <img :src="item.publisherImage" :alt="item.postBy" class="w-full h-full object-cover" />
+                        <img :src="item.publisherImage" :alt="item.postBy" loading="lazy" decoding="async" class="w-full h-full object-cover" />
                     </div>
 
                     <!-- Price Badge Floating Bottom Left -->

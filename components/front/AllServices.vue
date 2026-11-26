@@ -19,9 +19,11 @@ const getCurrencyCode = (deviseId: number): 'CDF' | 'USD' => {
 }
 
 // Validated Data Fetching
-const { data: fetchResult, pending: isLoading } = await useAsyncData('home-services', async () => {
+const { data: fetchResult, pending: isLoading } = useAsyncData('home-services', async () => {
     try {
-        const response = await $fetch<any>(joinApi(config.public.apiBase as string, ApiEndpoints.publicPrestations))
+        const response = await $fetch<any>(joinApi(config.public.apiBase as string, ApiEndpoints.publicPrestations), {
+            timeout: 12000,
+        })
         if (response && response.prestations) {
             serviceStore.setServices(response.prestations)
             return response.prestations
@@ -129,6 +131,8 @@ onUnmounted(() => {
             <img 
               :src="item.image[0]?.path || '/placeholder-service.jpg'" 
               :alt="item.prestation.title"
+              loading="lazy"
+              decoding="async"
               class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
@@ -158,7 +162,7 @@ onUnmounted(() => {
             <div class="flex items-center justify-between pt-4 border-t border-border mt-auto">
               <div class="flex items-center gap-2">
                 <div class="w-8 h-8 rounded-full overflow-hidden border border-border">
-                  <img :src="item.prestation.profile || '/avatar-placeholder.png'" class="w-full h-full object-cover" />
+                  <img :src="item.prestation.profile || '/avatar-placeholder.png'" loading="lazy" decoding="async" class="w-full h-full object-cover" />
                 </div>
                 <span class="text-xs font-medium text-muted-foreground line-clamp-1">
                   {{ item.postBy.replace('@@', '@') }}

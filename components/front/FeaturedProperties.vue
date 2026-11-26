@@ -8,19 +8,23 @@ import CasaLoader from '@/components/ui/CasaLoader.vue'
 import { encodeId } from '@/utils/urlObfuscator'
 import { ApiEndpoints, joinApi } from '@/utils/apiEndpoints'
 import { getPublicListingStatus } from '@/utils/listingAvailability'
+import { getPublicTransactionBadgeLabel, isLocationTransactionType } from '@/utils/transactionDisplay'
 import { byNewest, propertyStamp } from '@/utils/recentFirst'
 
 const config = useRuntimeConfig()
 
 // Fetch properties from API
-const { data: propertiesData, isLoading } = useQuery({
+const { data: propertiesData, isLoading, isError } = useQuery({
   queryKey: ['featured-properties'],
   queryFn: async () => {
     const res = await fetch(joinApi(config.public.apiBase as string, ApiEndpoints.properties), {
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(12000),
     })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return res.json()
   },
+  retry: 1,
+  staleTime: 60_000,
 })
 
 // Process properties
@@ -75,7 +79,7 @@ const properties = computed(() => {
 </script>
 
 <template>
-  <section id="properties" class="py-24 bg-muted/30">
+  <section v-if="isLoading || isError || properties.length" id="properties" class="py-24 bg-muted/30">
     <div class="container mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
            <div class="space-y-4 max-w-2xl reveal-left">
@@ -93,6 +97,10 @@ const properties = computed(() => {
        <!-- Loading State (Shimmer Grid) -->
        <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
          <PropertyCardShimmer v-for="i in 4" :key="i" />
+       </div>
+
+       <div v-else-if="isError" class="rounded-3xl border border-dashed border-border px-6 py-12 text-center text-muted-foreground">
+         Impossible de charger les propriétés pour le moment.
        </div>
 
        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -120,12 +128,14 @@ const properties = computed(() => {
                     <img 
                         :src="property.image" 
                         :alt="property.title"
+                        loading="lazy"
+                        decoding="async"
                         class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" 
                     />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                     <!-- Publisher Profile Image -->
                     <div v-if="property.publisherImage" class="absolute top-4 right-4 rounded-full border-2 border-white overflow-hidden h-12 w-12 bg-white/10 backdrop-blur-sm flex items-center justify-center">
-                        <img :src="property.publisherImage" :alt="property.title" class="w-full h-full object-cover" />
+                        <img :src="property.publisherImage" :alt="property.title" loading="lazy" decoding="async" class="w-full h-full object-cover" />
                     </div>
 
                     <!-- Price Badge Floating Bottom Left (Matching Services Style) -->

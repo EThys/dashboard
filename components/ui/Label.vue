@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { cn } from '@/lib/utils'
 
-defineProps<{
+const props = defineProps<{
   for?: string
   class?: string
 }>()
@@ -9,10 +9,10 @@ defineProps<{
 
 <template>
   <label
-    :for="for"
+    :for="props.for"
     :class="cn(
       'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
-      $props.class,
+      props.class,
     )"
   >
     <slot />

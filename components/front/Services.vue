@@ -15,12 +15,15 @@ const getCurrencyCode = (deviseId: number): 'CDF' | 'USD' => {
 }
 
 // Fetch services (limit to 6 for the home page)
-const { data: servicesData } = await useFetch<ServiceResponse>(
+const { data: servicesData } = useFetch<ServiceResponse>(
   joinApi(config.public.apiBase as string, ApiEndpoints.publicPrestations),
   {
-    key: 'home-services',
-    lazy: true
-})
+    key: 'home-services-legacy',
+    lazy: true,
+    server: false,
+    timeout: 12000,
+  },
+)
 
 const displayedServices = computed(() => {
     return byNewest(servicesData.value?.prestations || [], serviceStamp).slice(0, 6)

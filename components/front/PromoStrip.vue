@@ -4,9 +4,16 @@ import { fetchPublicAds, type PublicityAd } from '@/utils/publicity'
 
 const config = useRuntimeConfig()
 
-const { data, refresh } = await useAsyncData(
+const { data, refresh } = useAsyncData(
   'public-pubs',
-  () => fetchPublicAds(config.public.apiBase as string),
+  async () => {
+    try {
+      return await fetchPublicAds(config.public.apiBase as string)
+    } catch (e) {
+      console.error('Home pubs fetch error', e)
+      return [] as PublicityAd[]
+    }
+  },
   { server: false, lazy: true, default: () => [] as PublicityAd[] },
 )
 

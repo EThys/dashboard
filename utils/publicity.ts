@@ -63,15 +63,19 @@ export function parsePublicityList(body: unknown): PublicityAd[] {
     .filter((ad) => ad.title.length > 0)
 }
 
-function rowsOf(body: unknown): Record<string, unknown>[] {
+function rowsOf(body: unknown, depth = 0, seen?: Set<unknown>): Record<string, unknown>[] {
+  if (depth > 6) return []
   if (Array.isArray(body)) {
     return body.filter((row) => row && typeof row === 'object') as Record<string, unknown>[]
   }
   if (!body || typeof body !== 'object') return []
+  const visited = seen || new Set<unknown>()
+  if (visited.has(body)) return []
+  visited.add(body)
   for (const value of Object.values(body as Record<string, unknown>)) {
-    if (Array.isArray(value)) return rowsOf(value)
+    if (Array.isArray(value)) return rowsOf(value, depth + 1, visited)
     if (value && typeof value === 'object') {
-      const nested = rowsOf(value)
+      const nested = rowsOf(value, depth + 1, visited)
       if (nested.length) return nested
     }
   }

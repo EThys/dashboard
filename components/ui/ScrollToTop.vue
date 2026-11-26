@@ -37,7 +37,7 @@ onUnmounted(() => {
     <button
       v-if="isVisible"
       @click="scrollToTop"
-      class="fixed bottom-8 right-8 z-[60] size-14 flex items-center justify-center rounded-2xl bg-primary text-white shadow-[0_20px_40px_rgba(var(--primary),0.3)] hover:shadow-[0_25px_50px_rgba(var(--primary),0.5)] transition-all duration-500 group overflow-hidden border border-white/20"
+      class="fixed bottom-28 right-5 z-[60] size-12 flex items-center justify-center rounded-2xl bg-primary text-white shadow-[0_20px_40px_rgba(var(--primary),0.3)] hover:shadow-[0_25px_50px_rgba(var(--primary),0.5)] transition-all duration-500 group overflow-hidden border border-white/20 sm:bottom-8 sm:right-8 sm:size-14"
       aria-label="Retour en haut"
     >
       <!-- Animated Gradient Border -->

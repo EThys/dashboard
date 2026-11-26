@@ -10,7 +10,7 @@ const mobileScrollContainer = ref<HTMLElement | null>(null)
 const desktopScrollContainer = ref<HTMLElement | null>(null)
 
 // Trigger fetch on mount/server
-const { pending: isLoading } = await useAsyncData('service-categories', () => serviceStore.fetchCategories(config.public.apiBase), { lazy: true })
+const { pending: isLoading } = useAsyncData('service-categories', () => serviceStore.fetchCategories(config.public.apiBase), { lazy: true, server: false })
 
 const categories = computed(() => serviceStore.getCategories)
 

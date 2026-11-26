@@ -10,7 +10,7 @@ const mobileScrollContainer = ref<HTMLElement | null>(null)
 const desktopScrollContainer = ref<HTMLElement | null>(null)
 
 // Trigger fetch on mount/server
-const { pending: isLoading } = await useAsyncData('property-types', () => propertyStore.fetchTypes(config.public.apiBase), { lazy: true })
+const { pending: isLoading } = useAsyncData('property-types', () => propertyStore.fetchTypes(config.public.apiBase), { lazy: true, server: false })
 
 // Mapping icons to types manually with specific colors for a premium feel
 const getCategoryStyle = (name: string) => {

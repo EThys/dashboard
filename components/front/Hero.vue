@@ -27,11 +27,12 @@ function parseBudget(value: unknown): number | null {
 }
 
 // Fetch dynamic data
-const { pending: isLoadingTypes } = useAsyncData('hero-types', () => propertyStore.fetchTypes(config.public.apiBase), {
+// Same keys as CombinedCategories → one network round-trip shared via useAsyncData cache
+const { pending: isLoadingTypes } = useAsyncData('property-types', () => propertyStore.fetchTypes(config.public.apiBase), {
     lazy: true,
     server: false,
 })
-const { pending: isLoadingCats } = useAsyncData('hero-cats', () => serviceStore.fetchCategories(config.public.apiBase), {
+const { pending: isLoadingCats } = useAsyncData('service-categories', () => serviceStore.fetchCategories(config.public.apiBase), {
     lazy: true,
     server: false,
 })

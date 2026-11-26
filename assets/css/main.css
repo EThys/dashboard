@@ -145,33 +145,35 @@
   }
 }
 
-/* Scroll Reveal Styles */
-.reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: all 1s cubic-bezier(0.2, 0, 0, 1);
-  will-change: transform, opacity;
-}
-
-.reveal-left {
-  opacity: 0;
-  transform: translateX(-50px);
-  transition: all 1s cubic-bezier(0.2, 0, 0, 1);
-  will-change: transform, opacity;
-}
-
+/* Soft scroll hint only — never hide content (opacity:0 caused blank homepage). */
+.reveal,
+.reveal-left,
 .reveal-right {
-  opacity: 0;
-  transform: translateX(50px);
-  transition: all 1s cubic-bezier(0.2, 0, 0, 1);
-  will-change: transform, opacity;
+  opacity: 1;
+  transform: none;
 }
 
-.reveal.active,
-.reveal-left.active,
-.reveal-right.active {
-  opacity: 1;
-  transform: translate(0, 0);
+@media (prefers-reduced-motion: no-preference) {
+  html.reveal-ready .reveal:not(.active) {
+    transform: translateY(12px);
+    transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  html.reveal-ready .reveal-left:not(.active) {
+    transform: translateX(-12px);
+    transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  html.reveal-ready .reveal-right:not(.active) {
+    transform: translateX(12px);
+    transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  html.reveal-ready .reveal.active,
+  html.reveal-ready .reveal-left.active,
+  html.reveal-ready .reveal-right.active {
+    transform: translate(0, 0);
+  }
 }
 
 .reveal-delay-100 { transition-delay: 100ms; }
@@ -250,4 +252,33 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* PhotoSwipe — galerie zoom CasaNayo (contenir, ne pas étirer) */
+.pswp {
+  --pswp-bg: rgba(8, 12, 20, 0.94);
+  --pswp-placeholder-bg: transparent;
+  --pswp-icon-color: #fff;
+  --pswp-icon-color-secondary: rgba(255, 255, 255, 0.85);
+  --pswp-icon-stroke-color: transparent;
+}
+.pswp__img {
+  object-fit: contain !important;
+}
+.pswp__button {
+  border-radius: 999px !important;
+}
+.pswp__button--close,
+.pswp__button--zoom,
+.pswp__button--arrow--prev,
+.pswp__button--arrow--next {
+  background: rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(10px);
+}
+.pswp__counter {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
 }
