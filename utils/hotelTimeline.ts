@@ -54,6 +54,20 @@ export function formatFrDay(date: Date | null): string {
   return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+export function formatFrDayLong(date: Date | null): string {
+  if (!date) return ''
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+/** Label « Publié le … » : vraie date, pas le jour courant si l’API a réécrit `createdAt`. */
+export function formatPublicationLabel(input: {
+  createdAt: unknown
+  imageUrls?: string[]
+  extraDates?: unknown[]
+}): string {
+  return formatFrDayLong(publishedOn(input))
+}
+
 function earliest(dates: Date[]): Date | null {
   if (!dates.length) return null
   return dates.reduce((left, right) => (left.getTime() <= right.getTime() ? left : right))

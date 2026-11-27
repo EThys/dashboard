@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { MapPin, Phone, Calendar, Users, ArrowLeft, Share2, Heart, Info, Globe, Mail } from 'lucide-vue-next'
+import { MapPin, Phone, Calendar, Users, ArrowLeft, Info, Globe, Mail } from 'lucide-vue-next'
 import { Button } from '@/components/ui'
 import { ApiEndpoints, joinApi } from '@/utils/apiEndpoints'
 import { decodeId, encodeId } from '@/utils/urlObfuscator'
 import type { AgenceDto, AgenceListEntry } from '@/types/agency'
 import DetailShimmer from '@/components/front/DetailShimmer.vue'
+import ListingDetailHero from '@/components/front/ListingDetailHero.vue'
 
 definePageMeta({ layout: 'default' })
 
@@ -35,7 +36,27 @@ const entry = computed<AgenceListEntry | null>(() => {
 
 const agence = computed<AgenceDto | null>(() => entry.value?.agence ?? null)
 
-const sites = computed(() => (entry.value?.site ?? []) as Record<string, unknown>[])
+const sites = computed(() => {
+  const rows = (entry.value?.site ?? []) as Record<string, unknown>[]
+  return rows.map((row) => {
+    const vacance = (row.vacance && typeof row.vacance === 'object'
+      ? row.vacance
+      : {}) as Record<string, unknown>
+    const images = Array.isArray(row.image) ? row.image : []
+    const first = images[0] && typeof images[0] === 'object'
+      ? (images[0] as { path?: string }).path || ''
+      : ''
+    return {
+      id: Number(vacance.id) || 0,
+      title: String(vacance.title || 'Séjour'),
+      description: String(vacance.description || ''),
+      city: String(vacance.cityValue || ''),
+      price: vacance.price as number | string | undefined,
+      priceCombo: String(vacance.priceCombo || ''),
+      cover: first,
+    }
+  }).filter((site) => site.id > 0)
+})
 
 watch(
   [rawParam, agence],
@@ -79,59 +100,19 @@ const shareAgency = async () => {
         </div>
 
         <div v-else-if="agence" class="min-h-screen">
-             <!-- Hero Section -->
-             <div class="relative h-[45vh] md:h-[55vh] group bg-slate-900 border-b border-white/10 overflow-hidden">
-                <!-- Back Button -->
-                <button @click="goBack" class="absolute top-4 md:top-8 left-4 md:left-8 z-30 p-2.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white hover:bg-black/60 transition-all">
-                    <ArrowLeft class="h-6 w-6" />
-                </button>
-
-                <!-- Background Image (Agency Logo blurred) -->
-                <div class="absolute inset-0 z-0 bg-slate-800">
-                    <img :src="agence.logo" class="w-full h-full object-cover opacity-30 blur-sm scale-110" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
-                </div>
-
-                <!-- Content Overlay -->
-                <div class="absolute bottom-0 left-0 right-0 z-20 pb-12">
-                     <div class="container mx-auto px-4 md:px-8">
-                         <div class="flex flex-col md:flex-row items-center md:items-end gap-8">
-                             <!-- Agency Logo -->
-                             <div class="relative group">
-                                <div class="size-32 md:size-44 rounded-[2.5rem] bg-white p-2 shadow-2xl border-4 border-white/10 overflow-hidden transform md:-mb-10 transition-transform hover:scale-105">
-                                    <img :src="agence.logo" :alt="agence.name" class="w-full h-full object-cover rounded-[2rem]" />
-                                </div>
-                             </div>
-
-                             <!-- Agency Details -->
-                             <div class="flex-1 space-y-3 text-center md:text-left">
-                                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 backdrop-blur-md border border-primary/30 text-primary text-[10px] font-black tracking-[3px] uppercase">
-                                     Agence Partenaire
-                                 </div>
-                                 <h1 class="text-4xl md:text-6xl font-black text-white leading-tight drop-shadow-2xl uppercase">
-                                     {{ agence.name }}
-                                 </h1>
-                                 <div class="flex flex-wrap justify-center md:justify-start items-center gap-4 text-white/70 text-sm font-bold">
-                                     <span class="flex items-center gap-1.5"><MapPin class="size-4 text-primary" /> {{ agence.address }}</span>
-                                 </div>
-                             </div>
-
-                             <!-- Action Buttons -->
-                             <div class="flex gap-3">
-                                 <Button @click="toggleFavorite" size="icon" variant="secondary" class="rounded-2xl h-12 w-12 bg-white/5 hover:bg-white/10 text-white border-white/10 backdrop-blur-xl">
-                                    <Heart class="h-5 w-5" :class="{'fill-red-500 text-red-500': isFavorite}" />
-                                 </Button>
-                                 <Button @click="shareAgency" size="icon" variant="secondary" class="rounded-2xl h-12 w-12 bg-white/5 hover:bg-white/10 text-white border-white/10 backdrop-blur-xl">
-                                    <Share2 class="h-5 w-5" />
-                                 </Button>
-                             </div>
-                         </div>
-                     </div>
-                </div>
-             </div>
+             <ListingDetailHero
+                :title="agence.name"
+                :images="agence.logo ? [agence.logo] : []"
+                :location="agence.address || ''"
+                badge="Agence partenaire"
+                :is-favorite="isFavorite"
+                @back="goBack"
+                @favorite="toggleFavorite"
+                @share="shareAgency"
+             />
 
              <!-- Main Content -->
-             <div class="container mx-auto px-4 md:px-8 pt-20 pb-24 max-w-7xl">
+             <div class="container mx-auto max-w-7xl px-4 pb-24 pt-10 md:px-8 sm:pt-14">
                  <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
                      <!-- Left: Agency Description & Sites -->
                      <div class="lg:col-span-2 space-y-12">
@@ -158,36 +139,33 @@ const shareAgency = async () => {
 
                              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <NuxtLink
-                                    v-for="(s, idx) in sites"
-                                    :key="idx"
-                                    :to="`/vacances/${encodeId((s.vacance as any).id)}`"
+                                    v-for="s in sites"
+                                    :key="s.id"
+                                    :to="`/vacances/${encodeId(s.id)}`"
                                     class="group bg-white rounded-[2.5rem] border border-border/40 overflow-hidden hover:shadow-2xl transition-all hover:-translate-y-2 hover:border-primary/20 flex flex-col"
                                 >
-                                    <template v-if="s && typeof s === 'object' && 'vacance' in s && s.vacance">
-                                        <!-- Card Image -->
                                         <div class="h-56 relative overflow-hidden bg-muted">
                                             <img
-                                                v-if="Array.isArray(s.image) && s.image[0]"
-                                                :src="(s.image[0] as { path: string }).path"
+                                                v-if="s.cover"
+                                                :src="s.cover"
                                                 alt=""
                                                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                             />
                                             <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                                            <div class="absolute bottom-4 left-4">
+                                            <div v-if="s.city" class="absolute bottom-4 left-4">
                                                 <div class="bg-primary px-3 py-1 rounded-lg text-white text-[10px] font-black tracking-widest uppercase">
-                                                    {{ (s.vacance as any).cityValue }}
+                                                    {{ s.city }}
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <!-- Card Body -->
                                         <div class="p-6 flex-1 flex flex-col gap-4">
                                             <div class="flex-1 space-y-2">
                                                 <h3 class="text-xl font-black leading-tight text-slate-800 group-hover:text-primary transition-colors uppercase">
-                                                    {{ (s.vacance as { title?: string }).title }}
+                                                    {{ s.title }}
                                                 </h3>
                                                 <p class="line-clamp-2 text-sm text-slate-500 font-medium">
-                                                    {{ (s.vacance as { description?: string }).description }}
+                                                    {{ s.description }}
                                                 </p>
                                             </div>
 
@@ -195,8 +173,8 @@ const shareAgency = async () => {
                                                 <div>
                                                     <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-0.5">À partir de</p>
                                                     <p class="text-2xl font-black text-primary">
-                                                        {{ (s.vacance as { price?: number }).price }}<span class="text-base ml-0.5">$</span>
-                                                        <span class="text-[10px] font-bold text-slate-400 ml-1 uppercase">/ {{ (s.vacance as any).priceCombo }}</span>
+                                                        {{ s.price }}<span class="text-base ml-0.5">$</span>
+                                                        <span v-if="s.priceCombo" class="text-[10px] font-bold text-slate-400 ml-1 uppercase">/ {{ s.priceCombo }}</span>
                                                     </p>
                                                 </div>
                                                 <div class="size-10 rounded-xl bg-slate-50 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all text-slate-400">
@@ -204,7 +182,6 @@ const shareAgency = async () => {
                                                 </div>
                                             </div>
                                         </div>
-                                    </template>
                                 </NuxtLink>
                              </div>
                          </div>

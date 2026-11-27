@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ArrowLeft, BedDouble, Calendar, ChevronLeft, ChevronRight, Loader2, MapPin, Maximize } from 'lucide-vue-next'
-import { Button, Input, Label } from '@/components/ui'
-import ClockTimePicker from '@/components/front/ClockTimePicker.vue'
-import VueEasyLightbox from 'vue-easy-lightbox'
+import ListingDetailHero from '@/components/front/ListingDetailHero.vue'
+import StayBookingWizard from '@/components/front/StayBookingWizard.vue'
 import { decodeId } from '@/utils/urlObfuscator'
 import { propertyPublicPath } from '@/utils/propertyLink'
 import { normalizeHotel } from '@/utils/propertyNormalizer'
 import { formatCurrency } from '@/utils/currency'
+import { resolveHotelRoomPrice } from '@/utils/hotelStartingPrice'
+import { openPhotoLightbox } from '@/composables/usePhotoLightbox'
 import { useAuthStore } from '@/stores/auth'
 import { usePropertyStore } from '@/stores/properties'
 import { useReservationStore } from '@/stores/reservations'
@@ -23,53 +23,54 @@ const resStore = useReservationStore()
 const hotelId = computed(() => decodeId(String(route.params.id)))
 const roomId = computed(() => decodeId(String(route.params.chambreId)))
 
-const { data, pending } = await useAsyncData(
-  `hotel-room-${route.params.id}-${route.params.chambreId}`,
+const { data, pending } = useAsyncData(
+  () => `hotel-room-${hotelId.value}-${roomId.value}`,
   async () => {
-    await propertyStore.fetchHotels(config.public.apiBase as string)
+    const apiBase = config.public.apiBase as string
+    const cached = propertyStore.hotels.find((item) => Number(item.hotel?.id) === hotelId.value)
+    if (!cached) {
+      await propertyStore.fetchHotels(apiBase, { includeRooms: false })
+    }
     const row = propertyStore.hotels.find((item) => Number(item.hotel?.id) === hotelId.value)
     if (!row?.hotel) return null
     const hotel = normalizeHotel(row)
     const room = hotel.hotelChambres?.find((chambre) => chambre.id === roomId.value) ?? null
     return { hotel, room }
   },
-  { server: false }
+  { server: false, lazy: true, watch: [hotelId, roomId] }
 )
 
 const hotel = computed(() => data.value?.hotel ?? null)
 const room = computed(() => data.value?.room ?? null)
-const galleryIndex = ref(0)
-const lightboxVisible = ref(false)
 const images = computed(() => room.value?.images?.length ? room.value.images : room.value?.image ? [room.value.image] : [])
+const nightPrice = computed(() => (room.value ? resolveHotelRoomPrice(room.value) : 0))
+const currencyCode = computed(() => room.value?.currencyLabel || 'USD')
 
-function showImage(next: number) {
-  const total = images.value.length
-  if (!total) return
-  galleryIndex.value = (next + total) % total
-}
-
-function openLightbox(index = galleryIndex.value) {
-  if (!images.value.length) return
-  galleryIndex.value = index
-  lightboxVisible.value = true
+function openLightbox(index = 0) {
+  openPhotoLightbox(images.value, index)
 }
 
 const hotelPath = computed(() => propertyPublicPath(hotelId.value, 'hotel'))
 const place = computed(() => hotel.value?.fullAddress || hotel.value?.location || '')
 
 const isSending = ref(false)
-const form = reactive({
-  startDate: new Date().toISOString().split('T')[0],
-  endDate: '',
-  arrivalTime: '14:00:00',
-  message: '',
-})
 
 useSeoMeta({
   title: () => room.value ? `${room.value.title} — ${hotel.value?.title || 'Hôtel'}` : 'Chambre',
 })
 
-async function reserve() {
+function shortTime(value: string) {
+  const [h = '00', m = '00'] = String(value || '').split(':')
+  return `${h.padStart(2, '0')}:${m.padStart(2, '0')}`
+}
+
+async function onReserve(payload: {
+  startDate: string
+  endDate: string
+  arrivalTime: string
+  departureTime: string
+  message: string
+}) {
   const current = room.value
   if (!current || current.available === false || hotel.value?.sold) return
   if (!authStore.isAuthenticated || !authStore.user) {
@@ -82,15 +83,16 @@ async function reserve() {
     })
     return navigateTo('/compte/certification-requise')
   }
-  if (!form.endDate) form.endDate = form.startDate
   isSending.value = true
   try {
+    const scheduleNote = `Arrivée prévue ${shortTime(payload.arrivalTime)} · Départ prévu ${shortTime(payload.departureTime)}`
+    const message = [payload.message.trim(), scheduleNote].filter(Boolean).join('\n\n')
     const res = await resStore.createReservation('chambre', current.id, {
-      startDate: form.startDate,
-      endDate: form.endDate,
-      message: form.message,
+      startDate: payload.startDate,
+      endDate: payload.endDate,
+      message,
       type: 'STANDARD',
-      reservationHeure: form.arrivalTime,
+      reservationHeure: payload.arrivalTime,
     })
     if (res.success) {
       toast.success('Demande de réservation envoyée !', {
@@ -110,7 +112,7 @@ async function reserve() {
 <template>
   <div class="min-h-screen bg-background">
     <div v-if="pending" class="mx-auto max-w-5xl px-4 py-16">
-      <div class="h-80 animate-pulse rounded-3xl bg-muted" />
+      <div class="aspect-[2/1] animate-pulse rounded-2xl bg-muted" />
     </div>
 
     <div v-else-if="!hotel || !room" class="mx-auto max-w-xl px-4 py-24 text-center">
@@ -119,79 +121,26 @@ async function reserve() {
       <NuxtLink :to="hotelPath" class="mt-6 inline-block text-sm font-bold text-primary">Retour à l’hôtel</NuxtLink>
     </div>
 
-    <div v-else class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <NuxtLink :to="hotelPath" class="mb-6 inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground">
-        <ArrowLeft class="h-4 w-4" />
-        {{ hotel.title }}
-      </NuxtLink>
+    <div v-else class="pb-16">
+      <ListingDetailHero
+        :title="room.title"
+        :images="images"
+        :location="place"
+        badge="Chambre"
+        :price-hint="nightPrice > 0 ? `${formatCurrency(nightPrice, currencyCode)} / nuit` : ''"
+        :show-actions="false"
+        @back="navigateTo(hotelPath)"
+        @open="openLightbox"
+      >
+        <template #below-title>
+          <NuxtLink :to="hotelPath" class="text-sm font-semibold text-primary hover:underline">
+            {{ hotel.title }}
+          </NuxtLink>
+        </template>
+      </ListingDetailHero>
 
-      <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div class="space-y-6">
-          <div class="overflow-hidden rounded-3xl border border-border/50 bg-muted">
-            <div class="group relative h-72 w-full sm:h-96">
-              <button
-                v-if="images[galleryIndex]"
-                type="button"
-                class="absolute inset-0"
-                aria-label="Agrandir la photo"
-                @click="openLightbox(galleryIndex)"
-              >
-                <img :src="images[galleryIndex]" :alt="room.title" class="h-full w-full object-cover" />
-              </button>
-              <div v-else class="flex h-full items-center justify-center text-muted-foreground/40">
-                <BedDouble class="h-16 w-16" />
-              </div>
-              <button
-                v-if="images.length > 1"
-                type="button"
-                class="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/30 bg-black/45 p-2.5 text-white backdrop-blur-md hover:bg-black/70"
-                aria-label="Photo précédente"
-                @click="showImage(galleryIndex - 1)"
-              >
-                <ChevronLeft class="h-5 w-5" />
-              </button>
-              <button
-                v-if="images.length > 1"
-                type="button"
-                class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/30 bg-black/45 p-2.5 text-white backdrop-blur-md hover:bg-black/70"
-                aria-label="Photo suivante"
-                @click="showImage(galleryIndex + 1)"
-              >
-                <ChevronRight class="h-5 w-5" />
-              </button>
-              <button
-                v-if="images.length"
-                type="button"
-                class="absolute right-3 top-3 z-10 rounded-full border border-white/30 bg-black/45 p-2.5 text-white backdrop-blur-md hover:bg-black/70"
-                aria-label="Zoom"
-                @click="openLightbox(galleryIndex)"
-              >
-                <Maximize class="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-          <div v-if="images.length" class="grid grid-cols-4 gap-2 sm:grid-cols-5">
-            <button
-              v-for="(url, index) in images"
-              :key="url + index"
-              type="button"
-              class="h-20 overflow-hidden rounded-xl border-2"
-              :class="index === galleryIndex ? 'border-primary' : 'border-transparent opacity-80'"
-              @click="openLightbox(index)"
-            >
-              <img :src="url" alt="" class="h-full w-full object-cover" />
-            </button>
-          </div>
-
-          <div>
-            <p class="text-xs font-bold uppercase tracking-widest text-primary">Chambre</p>
-            <h1 class="mt-1 text-3xl font-black tracking-tight">{{ room.title }}</h1>
-            <p v-if="place" class="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
-              <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              {{ place }}
-            </p>
-          </div>
-
+      <div class="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+        <div class="space-y-4">
           <div class="flex flex-wrap gap-2">
             <span
               class="rounded-full px-3 py-1 text-xs font-bold"
@@ -204,62 +153,21 @@ async function reserve() {
             </span>
           </div>
 
-          <div class="rounded-3xl border border-border/50 bg-card p-6">
+          <div class="rounded-3xl border border-border/50 bg-card p-6 sm:p-8">
             <h2 class="text-lg font-bold">Description</h2>
             <p class="mt-3 whitespace-pre-line text-muted-foreground">{{ room.description || 'Aucune description.' }}</p>
           </div>
         </div>
 
-        <aside class="h-fit rounded-3xl border border-border/50 bg-card p-6 shadow-lg lg:sticky lg:top-24">
-          <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Prix / nuit</p>
-          <p class="mt-1 text-3xl font-black text-primary">{{ formatCurrency(room.price, room.currencyLabel) }}</p>
-          <p v-if="room.priceHeure" class="mt-2 text-sm text-muted-foreground">{{ room.priceHeure }}</p>
-
-          <form class="mt-6 space-y-5" @submit.prevent="reserve">
-            <div class="grid grid-cols-2 gap-3">
-              <div class="space-y-1.5">
-                <Label class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Arrivée</Label>
-                <Input v-model="form.startDate" type="date" required class="h-11 rounded-xl" />
-              </div>
-              <div class="space-y-1.5">
-                <Label class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Départ</Label>
-                <Input v-model="form.endDate" type="date" :min="form.startDate" class="h-11 rounded-xl" />
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <p class="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                <Calendar class="size-3" /> Heure d’arrivée
-              </p>
-              <ClockTimePicker v-model="form.arrivalTime" />
-            </div>
-
-            <div class="space-y-1.5">
-              <Label class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Message</Label>
-              <textarea
-                v-model="form.message"
-                class="min-h-[88px] w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-                placeholder="Précisez un besoin particulier..."
-              />
-            </div>
-
-            <Button
-              type="submit"
-              class="h-12 w-full rounded-xl font-bold"
-              :disabled="isSending || room.available === false || hotel.sold"
-            >
-              <Loader2 v-if="isSending" class="mr-2 h-4 w-4 animate-spin" />
-              Réserver cette chambre
-            </Button>
-          </form>
-        </aside>
+        <StayBookingWizard
+          :night-price="nightPrice"
+          :currency-code="currencyCode"
+          :price-hint="room.priceHeure || ''"
+          :submitting="isSending"
+          :disabled="room.available === false || hotel.sold"
+          @submit="onReserve"
+        />
       </div>
     </div>
   </div>
-  <VueEasyLightbox
-    :visible="lightboxVisible"
-    :imgs="images"
-    :index="galleryIndex"
-    @hide="lightboxVisible = false"
-  />
 </template>

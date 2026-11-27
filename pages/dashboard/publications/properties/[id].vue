@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import VueEasyLightbox from 'vue-easy-lightbox'
+import { openPhotoLightbox } from '@/composables/usePhotoLightbox'
 import { 
   ArrowLeft, MapPin, BedDouble, Bath, Maximize, Home, 
   CheckCircle, Calendar, MessageSquare, Info, ShieldCheck,
@@ -10,6 +10,7 @@ import {
   Ban, Building2, Users, Zap, Droplets,
 } from 'lucide-vue-next'
 import { Button, Badge, Skeleton, Sheet, Input, Label } from '@/components/ui'
+import StayDayPicker from '@/components/front/StayDayPicker.vue'
 import { usePropertyStore, type PublicationCategory } from '@/stores/properties'
 import type { AnyPropertyResponse, BureauResponse, HotelResponse } from '@/types/property'
 import { normalizeProperty } from '@/utils/propertyNormalizer'
@@ -591,27 +592,16 @@ const allPropertyImages = computed(() => {
   ]
 })
 
-// Lightbox
-const visibleRef = ref(false)
-const indexRef = ref(0)
-const currentLightboxImages = ref<string[]>([])
-
 const showImg = (url: string) => {
-  currentLightboxImages.value = allPropertyImages.value
-  indexRef.value = allPropertyImages.value.indexOf(url)
-  visibleRef.value = true
+  const imgs = allPropertyImages.value
+  const index = Math.max(0, imgs.indexOf(url))
+  openPhotoLightbox(imgs, index)
 }
 
 const showProfileImage = () => {
   if (property.value?.publisher?.photo) {
-    currentLightboxImages.value = [property.value.publisher.photo]
-    indexRef.value = 0
-    visibleRef.value = true
+    openPhotoLightbox([property.value.publisher.photo], 0)
   }
-}
-
-const onHide = () => {
-  visibleRef.value = false
 }
 
 const goBack = () => router.push('/dashboard/publications?tab=properties')
@@ -1179,14 +1169,6 @@ const goBack = () => router.push('/dashboard/publications?tab=properties')
 
       </div>
     
-      <!-- Lightbox -->
-      <VueEasyLightbox
-        :visible="visibleRef"
-        :imgs="currentLightboxImages"
-        :index="indexRef"
-        @hide="onHide"
-      />
-
       <!-- Reservation Sheet -->
       <Sheet v-model:open="isResSheetOpen">
           <template #content>
@@ -1212,14 +1194,14 @@ const goBack = () => router.push('/dashboard/publications?tab=properties')
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-4">
                         <div class="space-y-2">
                             <Label class="text-xs font-black uppercase tracking-widest ml-1 text-muted-foreground">Date d'arrivée</Label>
-                            <Input v-model="resForm.startDate" type="date" class="h-12 rounded-xl" />
+                            <StayDayPicker v-model="resForm.startDate" />
                         </div>
                         <div class="space-y-2">
                             <Label class="text-xs font-black uppercase tracking-widest ml-1 text-muted-foreground">Date de départ</Label>
-                            <Input v-model="resForm.endDate" type="date" class="h-12 rounded-xl" />
+                            <StayDayPicker v-model="resForm.endDate" :min-date="resForm.startDate || undefined" />
                         </div>
                     </div>
 

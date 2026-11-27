@@ -17,7 +17,7 @@ import { useMembersStore } from '~/stores/members'
 import { usePropertyStore } from '~/stores/properties'
 import { useServiceStore } from '~/stores/services'
 import { toast } from 'vue-sonner'
-import VueEasyLightbox from 'vue-easy-lightbox'
+import { openPhotoLightbox } from '@/composables/usePhotoLightbox'
 import { accountTypeLabel, registrationLabel } from '@/utils/userAccount'
 import { readCardNumber } from '@/utils/cardNumber'
 
@@ -39,9 +39,6 @@ const member = ref<any>(null)
 const isLoading = ref(true)
 const isUpdating = ref<boolean | null>(false)
 
-// Lightbox state
-const isVisible = ref(false)
-const imgIndex = ref(0)
 const lightboxImgs = computed(() => {
     const images: string[] = []
     if (member.value?.images && member.value.images !== 'string') images.push(member.value.images)
@@ -211,17 +208,10 @@ onMounted(() => {
 })
 
 const openImage = (url: string) => {
-    if (url && url !== 'string' && url !== '') {
-        const index = lightboxImgs.value.indexOf(url)
-        if (index !== -1) {
-            imgIndex.value = index
-            isVisible.value = true
-        } else {
-            // If image is not in the list for some reason, just show it
-            imgIndex.value = 0
-            isVisible.value = true
-        }
-    }
+    if (!url || url === 'string') return
+    const imgs = lightboxImgs.value
+    const index = imgs.indexOf(url)
+    openPhotoLightbox(index !== -1 ? imgs : [url], Math.max(0, index))
 }
 
 const printPage = () => {
@@ -637,13 +627,6 @@ const downloadPDF = async () => {
             <Button @click="router.back()">Retour à la liste</Button>
         </div>
 
-        <!-- Professional Lightbox -->
-        <VueEasyLightbox
-            :visible="isVisible"
-            :imgs="lightboxImgs"
-            :index="imgIndex"
-            @hide="isVisible = false"
-        />
     </div>
 </template>
 

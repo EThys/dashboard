@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MapPin, Calendar, Users, ArrowLeft, Heart, Share2, Maximize, Clock, Info, CheckCircle2 } from 'lucide-vue-next'
+import { MapPin, Calendar, Users, ArrowLeft, Clock, Info, CheckCircle2 } from 'lucide-vue-next'
 import { Button } from '@/components/ui'
 import { useVacanceStore } from '@/stores/vacances'
 import { useAuthStore } from '@/stores/auth'
@@ -9,8 +9,9 @@ import { ApiEndpoints, joinApi } from '@/utils/apiEndpoints'
 import { formatCurrency } from '@/utils/currency'
 import { toast } from 'vue-sonner'
 import { openPropertyUrl, shareMessage } from '@/utils/openListingLink'
-import VueEasyLightbox from 'vue-easy-lightbox'
+import { openPhotoLightbox } from '@/composables/usePhotoLightbox'
 import DetailShimmer from '@/components/front/DetailShimmer.vue'
+import ListingDetailHero from '@/components/front/ListingDetailHero.vue'
 import ListingReservationModal from '@/components/modals/ListingReservationModal.vue'
 
 definePageMeta({ layout: 'default' })
@@ -46,26 +47,15 @@ const images = computed(() => {
     return imgs.length > 0 ? imgs.map((i: any) => i.path) : []
 })
 
-// Carousel / Hero Logic
-const currentImageIndex = ref(0)
-const nextImage = () => {
-  if (images.value.length) {
-    currentImageIndex.value = (currentImageIndex.value + 1) % images.value.length
-  }
-}
-const prevImage = () => {
-  if (images.value.length) {
-    currentImageIndex.value = (currentImageIndex.value - 1 + images.value.length) % images.value.length
-  }
+const showLightbox = (index: number) => {
+  openPhotoLightbox(images.value, index)
 }
 
-// Lightbox
-const lightboxVisible = ref(false)
-const lightboxIndex = ref(0)
-const showLightbox = (index: number) => {
-  lightboxIndex.value = index
-  lightboxVisible.value = true
-}
+const heroPriceHint = computed(() => {
+  const v = vacance.value
+  if (!v?.price) return ''
+  return `${v.price}$${v.priceCombo ? ` · ${v.priceCombo}` : ''}`
+})
 
 const goBack = () => router.back()
 
@@ -103,88 +93,21 @@ const reserveVacance = () => {
         </div>
 
         <div v-else-if="vacance" class="min-h-screen">
-            <!-- Hero section style similar to properties -->
-             <div class="relative h-[46vh] min-h-[300px] max-h-[540px] md:h-[52vh] group bg-slate-900 border-b border-white/10 overflow-hidden">
-                <!-- Back Button -->
-                <button @click="goBack" class="absolute top-4 md:top-8 left-4 md:left-8 z-30 p-2.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white hover:bg-black/60 transition-all">
-                    <ArrowLeft class="h-6 w-6" />
-                </button>
-
-                <!-- Slider -->
-                <div
-                    class="absolute inset-0 z-0 bg-slate-800"
-                    :class="images.length ? 'cursor-zoom-in' : ''"
-                    @dblclick="images.length && showLightbox(currentImageIndex)"
-                >
-                    <template v-if="images.length > 0">
-                        <img
-                            :src="images[currentImageIndex]"
-                            class="h-full w-full object-cover object-center"
-                            alt=""
-                            decoding="async"
-                        />
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20"></div>
-                    </template>
-                    <div v-else class="absolute inset-0 flex items-center justify-center text-white/20">
-                         <div class="text-center">
-                             <MapPin class="h-20 w-20 mx-auto mb-4 opacity-10" />
-                             <p class="font-bold opacity-30">Pas de photos disponibles</p>
-                         </div>
-                    </div>
-                </div>
-
-                <!-- Nav Arrows -->
-                <div v-if="images.length > 1" class="pointer-events-none absolute inset-y-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5">
-                    <button type="button" @click.stop="prevImage" aria-label="Photo précédente" class="pointer-events-auto rounded-full border border-white/30 bg-black/45 p-3 text-white backdrop-blur-md transition hover:bg-black/70">
-                        <ArrowLeft class="h-6 w-6" />
-                    </button>
-                    <button type="button" @click.stop="nextImage" aria-label="Photo suivante" class="pointer-events-auto rounded-full border border-white/30 bg-black/45 p-3 text-white backdrop-blur-md transition hover:bg-black/70">
-                        <ArrowLeft class="h-6 w-6 rotate-180" />
-                    </button>
-                </div>
-
-                <!-- Content Overlay -->
-                <div class="pointer-events-none absolute bottom-0 left-0 right-0 z-20 pb-12">
-                     <div class="container mx-auto px-4 md:px-8">
-                         <div class="flex flex-col md:flex-row items-end justify-between gap-6 uppercase">
-                             <div class="space-y-4 max-w-3xl">
-                                 <div class="flex flex-wrap items-center gap-3">
-                                     <span class="px-3 py-1.5 rounded-full bg-primary text-white text-[10px] font-black tracking-widest leading-none">
-                                         VACANCES & TOURISME
-                                     </span>
-                                     <span class="px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] font-black tracking-widest leading-none flex items-center gap-2">
-                                         <MapPin class="h-3 w-3" /> {{ vacance.cityValue }}, {{ vacance.countryValue }}
-                                     </span>
-                                 </div>
-                                 <h1 class="text-3xl md:text-5xl lg:text-7xl font-black text-white leading-none drop-shadow-2xl">
-                                     {{ vacance.title }}
-                                 </h1>
-                             </div>
-
-                             <div class="flex flex-col gap-3 min-w-[220px] text-right">
-                                 <div class="text-white">
-                                     <div class="text-xs font-black opacity-60 mb-1 tracking-widest">PRIX DU SÉJOUR</div>
-                                     <div class="text-5xl font-black text-primary drop-shadow-lg">
-                                         {{ vacance.price }}<span class="text-2xl font-black ml-1">$</span>
-                                     </div>
-                                     <div class="text-xs font-bold opacity-80 mt-1 uppercase tracking-wider">{{ vacance.priceCombo }}</div>
-                                 </div>
-                                 <div class="pointer-events-auto flex gap-2 justify-end">
-                                    <Button @click="toggleFavorite" size="icon" variant="secondary" class="rounded-2xl h-12 w-12 bg-white/5 hover:bg-white/10 text-white border-white/10 backdrop-blur-xl">
-                                        <Heart class="h-5 w-5" :class="{'fill-red-500 text-red-500': isFavorite}" />
-                                    </Button>
-                                    <Button @click="shareVacance" size="icon" variant="secondary" class="rounded-2xl h-12 w-12 bg-white/5 hover:bg-white/10 text-white border-white/10 backdrop-blur-xl">
-                                        <Share2 class="h-5 w-5" />
-                                    </Button>
-                                 </div>
-                             </div>
-                         </div>
-                     </div>
-                </div>
-             </div>
+            <ListingDetailHero
+                :title="vacance.title"
+                :images="images"
+                :location="[vacance.cityValue, vacance.countryValue].filter(Boolean).join(', ')"
+                badge="Vacances & tourisme"
+                :price-hint="heroPriceHint"
+                :is-favorite="isFavorite"
+                @back="goBack"
+                @favorite="toggleFavorite"
+                @share="shareVacance"
+                @open="showLightbox"
+            />
 
              <!-- Details -->
-             <section class="py-20 -mt-10 relative z-30">
+             <section class="relative z-30 py-10 sm:py-14">
                  <div class="container mx-auto px-4 md:px-8">
                      <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
                          <div class="lg:col-span-2 space-y-12">
@@ -238,21 +161,6 @@ const reserveVacance = () => {
                                 </div>
                              </div>
 
-                             <!-- Gallery -->
-                             <div v-if="images.length > 0" class="space-y-8">
-                                  <h2 class="text-3xl font-black px-2 flex items-center gap-4">
-                                      Galerie Photos
-                                      <span class="text-sm font-bold text-muted-foreground bg-muted px-3 py-1 rounded-full">{{ images.length }} photos</span>
-                                  </h2>
-                                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                      <div v-for="(img, idx) in images" :key="idx" @click="showLightbox(idx as number)" class="aspect-[4/3] rounded-[2rem] overflow-hidden cursor-pointer hover:scale-[1.03] transition-all relative group shadow-lg">
-                                          <img :src="img" class="w-full h-full object-cover" />
-                                          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                              <Maximize class="h-8 w-8 text-white scale-75 group-hover:scale-100 transition-transform" />
-                                          </div>
-                                      </div>
-                                  </div>
-                             </div>
                          </div>
 
                          <!-- Sidebar -->
@@ -310,13 +218,6 @@ const reserveVacance = () => {
              </div>
         </div>
      </Transition>
-
-     <VueEasyLightbox
-        :visible="lightboxVisible"
-        :imgs="images"
-        :index="lightboxIndex"
-        @hide="lightboxVisible = false"
-     />
 
      <ListingReservationModal 
         :isOpen="isModalOpen"

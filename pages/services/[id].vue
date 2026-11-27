@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { MapPin, Clock, Calendar, ShieldCheck, Star, ArrowLeft, Phone, Mail, Share2, CheckCircle2, Heart, Maximize } from 'lucide-vue-next'
+import { Clock, Calendar, ShieldCheck, Star, CheckCircle2, Maximize } from 'lucide-vue-next'
 import { Button } from '@/components/ui'
-import VueEasyLightbox from 'vue-easy-lightbox'
+import { openPhotoLightbox } from '@/composables/usePhotoLightbox'
 import { formatCurrency, getCurrencyLabel } from '@/utils/currency'
 import { encodeId, decodeId } from '@/utils/urlObfuscator'
 import { useServiceStore } from '@/stores/services'
@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useSolicitationStore } from '@/stores/solicitations'
 import { toast } from 'vue-sonner'
 import DetailShimmer from '@/components/front/DetailShimmer.vue'
+import ListingDetailHero from '@/components/front/ListingDetailHero.vue'
 import ServiceSolicitationModal from '@/components/modals/ServiceSolicitationModal.vue'
 import { ApiEndpoints, joinApi } from '@/utils/apiEndpoints'
 import { openServiceUrl, shareMessage } from '@/utils/openListingLink'
@@ -99,61 +100,21 @@ const service = computed(() => {
     }
 })
 
-// Lightbox Logic
-const visibleRef = ref(false)
-const indexRef = ref(0)
-const lightboxImgs = ref<string[]>([])
-
 const showImg = (index: number) => {
-    if (service.value) {
-        lightboxImgs.value = service.value.images
-        indexRef.value = index
-        visibleRef.value = true
-    }
+    if (service.value?.images?.length) openPhotoLightbox(service.value.images, index)
 }
 const showProfile = () => {
-    if (service.value) {
-        lightboxImgs.value = [service.value.provider.image]
-        indexRef.value = 0
-        visibleRef.value = true
-    }
+    if (service.value?.provider?.image) openPhotoLightbox([service.value.provider.image], 0)
 }
-const onHide = () => visibleRef.value = false
 
 // Navigation
 const goBack = () => router.back()
-
-// Carousel Logic
-const currentImageIndex = ref(0)
-const nextImage = () => {
-  if (service.value?.images?.length) {
-    currentImageIndex.value = (currentImageIndex.value + 1) % service.value.images.length
-  }
-}
-const prevImage = () => {
-  if (service.value?.images?.length) {
-    currentImageIndex.value = (currentImageIndex.value - 1 + service.value.images.length) % service.value.images.length
-  }
-}
 
 // Favorite Logic
 const isFavorite = ref(false)
 const toggleFavorite = () => {
     isFavorite.value = !isFavorite.value
-    // Here you would typically sync to a store or API
 }
-
-// Auto Scroll
-let autoScrollInterval: ReturnType<typeof setInterval> | null = null
-const startAutoScroll = () => {
-    autoScrollInterval = setInterval(nextImage, 5000)
-}
-const stopAutoScroll = () => {
-    if (autoScrollInterval) clearInterval(autoScrollInterval)
-}
-
-onMounted(startAutoScroll)
-onUnmounted(stopAutoScroll)
 
 // Share
 const shareService = async () => {
@@ -374,89 +335,30 @@ const contactProvider = () => {
 
         <!-- Content -->
         <div v-else class="min-h-screen">
-        <!-- Hero Section (Carousel) -->
-        <div class="relative h-[46vh] min-h-[300px] max-h-[540px] md:h-[52vh] group bg-slate-900 border-b border-white/10 overflow-hidden">
-            
-            <!-- Back Button (Absolute Top Left) -->
-            <button @click="goBack" class="absolute top-4 md:top-8 left-4 md:left-8 z-30 p-2.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white hover:bg-black/60 transition-all group/back">
-                <ArrowLeft class="h-6 w-6 group-hover/back:-translate-x-1 transition-transform" />
-            </button>
-
-            <div
-                class="absolute inset-0 z-0"
-                :class="service.images?.length ? 'cursor-zoom-in' : ''"
-                @dblclick="service.images?.length && showImg(currentImageIndex)"
-            >
-                <img
-                    v-if="service.images?.[currentImageIndex]"
-                    :src="service.images[currentImageIndex]"
-                    class="h-full w-full object-cover object-center"
-                    alt=""
-                    decoding="async"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20"></div>
-            </div>
-
-            <!-- Navigation Buttons -->
-            <div v-if="service.images.length > 1" class="pointer-events-none absolute inset-y-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5">
-                <button type="button" @click.stop="prevImage" aria-label="Photo précédente" class="pointer-events-auto rounded-full border border-white/30 bg-black/45 p-3 text-white backdrop-blur-md transition hover:bg-black/70">
-                    <ArrowLeft class="h-6 w-6" />
-                </button>
-                <button type="button" @click.stop="nextImage" aria-label="Photo suivante" class="pointer-events-auto rounded-full border border-white/30 bg-black/45 p-3 text-white backdrop-blur-md transition hover:bg-black/70">
-                    <ArrowLeft class="h-6 w-6 rotate-180" />
-                </button>
-            </div>
-
-            <!-- Header Content Overlay -->
-            <div class="pointer-events-none absolute bottom-0 left-0 right-0 z-20 pb-12 pt-24">
-                <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex flex-col md:flex-row items-end justify-between gap-6">
-                        <div class="space-y-4 max-w-3xl">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <span class="px-4 py-1.5 rounded-full bg-primary text-white text-sm font-bold uppercase tracking-wider shadow-lg shadow-primary/25">
-                                    Service
-                                </span>
-                                <span class="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-sm font-medium flex items-center gap-2">
-                                    <MapPin class="h-3.5 w-3.5" /> {{ service.location }}
-                                </span>
-                            </div>
-                            <h1 class="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-tight drop-shadow-lg">
-                                {{ service.title }}
-                            </h1>
-                            <div v-if="reviews.length" class="flex items-center gap-4 text-white/90">
-                            <div class="flex items-center gap-1.5">
-                                    <Star class="h-5 w-5 text-yellow-500 fill-yellow-500" />
-                                    <span class="font-bold text-lg">{{ averageLabel }}</span>
-                                    <span class="text-sm opacity-80">({{ reviews.length }} avis)</span>
-                            </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col gap-3 min-w-[200px]">
-                            <div class="text-right text-white mb-2">
-                                <div class="text-sm opacity-80 mb-1">À partir de</div>
-                                <div class="text-3xl font-black text-primary drop-shadow-sm filter brightness-110">
-                                    {{ service.price }}
-                                </div>
-                                <div class="text-xs text-white/70 mt-1">{{ service.currencyLabel }}</div>
-                            </div>
-                            <div class="pointer-events-auto flex gap-3 justify-end">
-                                <Button @click="toggleFavorite" size="icon" variant="secondary" class="rounded-full h-12 w-12 bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md">
-                                    <Heart class="h-5 w-5" :class="{'fill-red-500 text-red-500': isFavorite}" />
-                                </Button>
-                                
-                                <Button @click="shareService" size="icon" variant="secondary" class="rounded-full h-12 w-12 bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md">
-                                    <Share2 class="h-5 w-5" />
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <ListingDetailHero
+            :title="service.title"
+            :images="service.images || []"
+            :location="service.fullAddress || service.location"
+            badge="Service"
+            :price-hint="service.price ? `À partir de ${service.price}` : ''"
+            :is-favorite="isFavorite"
+            @back="goBack"
+            @favorite="toggleFavorite"
+            @share="shareService"
+            @open="showImg"
+        >
+            <template v-if="reviews.length" #meta>
+                <span class="text-border">·</span>
+                <span class="inline-flex items-center gap-1 font-semibold text-foreground">
+                    <Star class="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    {{ averageLabel }}
+                    <span class="font-normal text-muted-foreground">({{ reviews.length }} avis)</span>
+                </span>
+            </template>
+        </ListingDetailHero>
 
         <!-- Main Content Layout -->
-        <section class="py-16 relative z-40 bg-background">
+        <section class="relative z-40 bg-background py-10 sm:py-14">
             <div class="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
                     
@@ -642,14 +544,6 @@ const contactProvider = () => {
                 </div>
             </div>
         </section>
-
-        <!-- Lightbox -->
-        <VueEasyLightbox
-            :visible="visibleRef"
-            :imgs="lightboxImgs"
-            :index="indexRef"
-            @hide="onHide"
-        />
 
         <!-- Solicitation Modal -->
         <ServiceSolicitationModal 

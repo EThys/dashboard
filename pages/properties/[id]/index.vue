@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { MapPin, BedDouble, Bath, Maximize, Heart, Share2, Calendar, CheckCircle2, Phone, Mail, User, ArrowLeft, Zap, Droplets, ChefHat, Sofa, Home, Briefcase, DoorOpen, Users, Star, XCircle, FileText, Hotel } from 'lucide-vue-next'
+import { BedDouble, Bath, Maximize, Calendar, CheckCircle2, Zap, Droplets, ChefHat, Sofa, Briefcase, DoorOpen, Users, FileText, Hotel } from 'lucide-vue-next'
 import { Button } from '@/components/ui'
 import { usePropertyStore } from '@/stores/properties'
 import { useAuthStore } from '@/stores/auth'
-import VueEasyLightbox from 'vue-easy-lightbox'
+import { openPhotoLightbox } from '@/composables/usePhotoLightbox'
 import { normalizeBureau, normalizeFestive, normalizeFuneraire, normalizeTerrain, normalizeHotel, normalizeStandardProperty } from '@/utils/propertyNormalizer'
 import { toast } from 'vue-sonner'
 import type { AnyPropertyResponse, NormalizedProperty } from '@/types/property'
@@ -11,9 +11,10 @@ import type { AnyPropertyResponse, NormalizedProperty } from '@/types/property'
 import CasaLoader from '@/components/ui/CasaLoader.vue'
 import PropertyVisitModal from '@/components/modals/PropertyVisitModal.vue'
 import DetailShimmer from '@/components/front/DetailShimmer.vue'
+import ListingDetailHero from '@/components/front/ListingDetailHero.vue'
 import { encodeId, decodeId } from '@/utils/urlObfuscator'
 import { normalizeListingKind } from '@/utils/propertyLink'
-import { lowestHotelRoomOffer } from '@/utils/hotelStartingPrice'
+import { collectHotelRoomsForOffer, lowestHotelRoomOffer, resolveHotelRoomPrice } from '@/utils/hotelStartingPrice'
 import { ShieldCheck, Calendar as CalendarIcon, Loader2 } from 'lucide-vue-next'
 import { ApiEndpoints, joinApi } from '@/utils/apiEndpoints'
 import { formatCurrency } from '@/utils/currency'
@@ -41,30 +42,35 @@ const rawProperty = computed<AnyPropertyResponse | undefined>(() =>
 )
 
 const { pending: isLoading } = useAsyncData(
-  'property-detail',
+  () => `property-detail-${listingKind.value || 'any'}-${propertyId.value}`,
   async () => {
     const apiBase = config.public.apiBase as string
     const id = propertyId.value
     const kind = listingKind.value
     fetchedProperty.value = null
 
-    if (kind && kind !== 'property') {
-      const cached = propertyStore.getPropertyById(id, kind)
-      if (cached) {
-        fetchedProperty.value = cached
-        return true
+    // Prefer cache — avoid reloading entire catalogs on every detail visit.
+    const cached = propertyStore.getPropertyById(id, kind || undefined)
+    if (cached) {
+      fetchedProperty.value = cached
+      if (kind === 'hotel' || ('hotel' in cached)) {
+        void propertyStore.fetchHotelRooms(apiBase)
       }
-      if (kind === 'hotel') await propertyStore.fetchHotels(apiBase)
-      if (kind === 'festive') await propertyStore.fetchFestives(apiBase)
-      if (kind === 'funeraire') await propertyStore.fetchFuneraires(apiBase)
-      if (kind === 'bureau') await propertyStore.fetchBureaux(apiBase)
-      if (kind === 'terrain') await propertyStore.fetchTerrains(apiBase)
+      return true
+    }
+
+    if (kind && kind !== 'property') {
+      if (kind === 'hotel') await propertyStore.fetchHotels(apiBase, { includeRooms: true })
+      else if (kind === 'festive') await propertyStore.fetchFestives(apiBase)
+      else if (kind === 'funeraire') await propertyStore.fetchFuneraires(apiBase)
+      else if (kind === 'bureau') await propertyStore.fetchBureaux(apiBase)
+      else if (kind === 'terrain') await propertyStore.fetchTerrains(apiBase)
       fetchedProperty.value = propertyStore.getPropertyById(id, kind) ?? null
       return true
     }
 
     try {
-      const data = await $fetch<any>(joinApi(apiBase, `${ApiEndpoints.properties}/${id}`))
+      const data = await $fetch<any>(joinApi(apiBase, `${ApiEndpoints.properties}/${id}`), { timeout: 12000 })
       if (data && data.properties) {
         fetchedProperty.value = data.properties as AnyPropertyResponse
         return true
@@ -74,13 +80,14 @@ const { pending: isLoading } = useAsyncData(
     }
 
     if (!fetchedProperty.value) {
+      // Fallback: only fetch missing catalogs (cache-aware in the store).
       await Promise.all([
-        propertyStore.bureaux.length === 0 ? propertyStore.fetchBureaux(apiBase) : Promise.resolve(),
-        propertyStore.festives.length === 0 ? propertyStore.fetchFestives(apiBase) : Promise.resolve(),
-        propertyStore.funeraires.length === 0 ? propertyStore.fetchFuneraires(apiBase) : Promise.resolve(),
-        propertyStore.terrains.length === 0 ? propertyStore.fetchTerrains(apiBase) : Promise.resolve(),
-        propertyStore.hotels.length === 0 ? propertyStore.fetchHotels(apiBase) : Promise.resolve(),
-        propertyStore.properties.length === 0 ? propertyStore.fetchProperties(apiBase) : Promise.resolve(),
+        propertyStore.fetchBureaux(apiBase),
+        propertyStore.fetchFestives(apiBase),
+        propertyStore.fetchFuneraires(apiBase),
+        propertyStore.fetchTerrains(apiBase),
+        propertyStore.fetchHotels(apiBase, { includeRooms: false }),
+        propertyStore.fetchProperties(apiBase),
       ])
       const fromStore = propertyStore.getPropertyById(id)
       if (fromStore) fetchedProperty.value = fromStore
@@ -90,16 +97,20 @@ const { pending: isLoading } = useAsyncData(
   {
     lazy: true,
     server: false,
-    watch: [() => route.fullPath],
+    watch: [propertyId, listingKind],
   }
 )
 
 const hotelStarting = computed(() => {
   const current = property.value
   if (!current?.isHotel) return null
-  const embedded = current.hotelChambres || []
-  const listed = propertyStore.hotelRooms.filter((room) => Number(room.hotelId) === Number(current.id))
-  return lowestHotelRoomOffer(embedded.length ? embedded : listed)
+  return lowestHotelRoomOffer(
+    collectHotelRoomsForOffer(
+      (current.hotelChambres || []).map((c) => ({ chambre: c })),
+      propertyStore.hotelRooms,
+      Number(current.id),
+    ),
+  )
 })
 
 // Normalize property for display
@@ -145,51 +156,37 @@ watch(property, (item) => {
   })
 })
 
-// Carousel / Hero Logic
-const currentImageIndex = ref(0)
-const nextImage = () => {
-  const total = property.value?.images?.length || 0
-  if (!total) return
-  currentImageIndex.value = (currentImageIndex.value + 1) % total
-  stopAutoScroll()
-  startAutoScroll()
-}
-const prevImage = () => {
-  const total = property.value?.images?.length || 0
-  if (!total) return
-  currentImageIndex.value = (currentImageIndex.value - 1 + total) % total
-  stopAutoScroll()
-  startAutoScroll()
-}
+const heroBadge = computed(() => {
+  const p = property.value
+  if (!p) return ''
+  if (p.isHotel) return 'Hébergement'
+  if (p.isTerrain) return 'Terrain'
+  if (p.isBureau) return 'Bureau'
+  if (p.isFestive) return 'Salle de fête'
+  if (p.isFuneraire) return 'Espace funéraire'
+  return p.type || p.status || ''
+})
 
-// Auto Scroll
-let autoScrollInterval: ReturnType<typeof setInterval> | null = null
-const startAutoScroll = () => {
-    autoScrollInterval = setInterval(nextImage, 5000)
-}
-const stopAutoScroll = () => {
-    if (autoScrollInterval) clearInterval(autoScrollInterval)
-}
-
-onMounted(startAutoScroll)
-onUnmounted(stopAutoScroll)
-
-// Lightbox
-const lightboxVisible = ref(false)
-const lightboxIndex = ref(0)
-const lightboxImgs = ref<string[]>([])
+const heroPriceHint = computed(() => {
+  const p = property.value
+  if (!p) return ''
+  if (p.isHotel && hotelStarting.value) return `À partir de ${hotelStarting.value.formatted} / nuit`
+  if (p.hideListingPrice) return ''
+  if (isPropertyTaken.value) {
+    return (p.transactionType === 'location' || p.transactionType === 'louer') ? 'Déjà pris' : 'Vendu'
+  }
+  const price = String(p.price || '').trim()
+  if (!price || price === '—') return ''
+  return `${price}${p.frequency || ''}`
+})
 
 const showLightbox = (index: number) => {
-  lightboxImgs.value = property.value?.images || []
-  lightboxIndex.value = index
-  lightboxVisible.value = true
+  openPhotoLightbox(property.value?.images || [], index)
 }
 
 const showProfileImage = () => {
   if (property.value?.agent?.profileImage) {
-    lightboxImgs.value = [property.value.agent.profileImage]
-    lightboxIndex.value = 0
-    lightboxVisible.value = true
+    openPhotoLightbox([property.value.agent.profileImage], 0)
   }
 }
 
@@ -269,113 +266,22 @@ function onVisitModalClose() {
 
         <!-- 2. MAIN CONTENT -->
         <div v-else-if="property" class="min-h-screen">
-            
-        <!-- Hero Section (Immersive) -->
-        <div class="relative h-[46vh] min-h-[300px] max-h-[540px] md:h-[52vh] group bg-slate-900 border-b border-white/10 overflow-hidden">
-            
-            <!-- Back Button -->
-            <button @click="goBack" class="absolute top-4 md:top-8 left-4 md:left-8 z-30 p-2.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white hover:bg-black/60 transition-all group/back">
-                <ArrowLeft class="h-6 w-6 group-hover/back:-translate-x-1 transition-transform" />
-            </button>
 
-            <!-- Zoom Button -->
-            <button @click="() => showLightbox(currentImageIndex)" class="absolute top-4 md:top-8 right-4 md:right-8 z-30 p-2.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white hover:bg-black/60 transition-all group/zoom">
-                <Maximize class="h-6 w-6 group-hover/zoom:scale-110 transition-transform" />
-            </button>
-
-            <!-- Image -->
-            <div
-                class="absolute inset-0 z-0"
-                :class="property.images?.length ? 'cursor-zoom-in' : ''"
-                @dblclick="property.images?.length && showLightbox(currentImageIndex)"
-            >
-                <img
-                    v-if="property.images?.[currentImageIndex]"
-                    :src="property.images[currentImageIndex]"
-                    class="h-full w-full object-cover object-center"
-                    alt=""
-                    decoding="async"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20"></div>
-            </div>
-
-            <!-- Nav Arrows -->
-            <div v-if="property.images.length > 1" class="pointer-events-none absolute inset-y-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5">
-                <button type="button" @click.stop="prevImage" aria-label="Photo précédente" class="pointer-events-auto rounded-full border border-white/30 bg-black/45 p-3 text-white backdrop-blur-md transition hover:bg-black/70">
-                    <ArrowLeft class="h-6 w-6" />
-                </button>
-                <button type="button" @click.stop="nextImage" aria-label="Photo suivante" class="pointer-events-auto rounded-full border border-white/30 bg-black/45 p-3 text-white backdrop-blur-md transition hover:bg-black/70">
-                    <ArrowLeft class="h-6 w-6 rotate-180" />
-                </button>
-            </div>
-
-            <!-- Hero Content Overlay -->
-            <div class="pointer-events-none absolute bottom-0 left-0 right-0 z-20 pb-12 pt-24">
-                <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex flex-col md:flex-row items-end justify-between gap-6">
-                        <div class="space-y-4 max-w-3xl">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <span
-                                    v-if="isPropertyTaken && !property.isHotel"
-                                    class="px-4 py-1.5 rounded-full bg-red-600 text-white text-sm font-black uppercase tracking-wider shadow-lg shadow-red-900/30 border border-red-500/80"
-                                >
-                                    {{ (property.transactionType === 'location' || property.transactionType === 'louer') ? 'Déjà pris' : 'Vendu' }}
-                                </span>
-                                <span class="px-4 py-1.5 rounded-full bg-primary text-white text-sm font-bold uppercase tracking-wider shadow-lg shadow-primary/25">
-                                    {{ property.isHotel ? 'Hébergement' : property.status }}
-                                </span>
-                                <span class="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-sm font-medium flex items-center gap-2">
-                                    <MapPin class="h-3.5 w-3.5" /> {{ property.fullAddress || property.location }}
-                                </span>
-                                <span class="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-sm font-medium flex items-center gap-2">
-                                    <Home class="h-3.5 w-3.5" /> {{ property.type }}
-                                </span>
-                            </div>
-                            <h1 class="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-tight drop-shadow-lg">
-                                {{ property.title }}
-                            </h1>
-                            <p class="text-white/80 max-w-xl line-clamp-3 text-lg">
-                                {{ property.isHotel ? (property.description || 'Hébergement — tarifs indiqués par chambre.') : 'Une opportunité unique à ne pas manquer.' }}
-                            </p>
-                        </div>
-
-                        <!-- Price & Actions -->
-                        <div class="flex flex-col gap-3 min-w-[200px]">
-                            <div v-if="!property.hideListingPrice" class="text-right text-white mb-2">
-                                <div class="text-sm opacity-80 mb-1">Prix</div>
-                                <div class="text-3xl font-black text-primary drop-shadow-sm filter brightness-110">
-                                    {{ property.price }}
-                                    <span class="text-lg text-white/80 font-normal">{{ property.frequency }}</span>
-                                </div>
-                                <div class="text-xs opacity-70 mt-1">{{ property.currencyLabel }}</div>
-                            </div>
-                            <div v-else-if="hotelStarting" class="text-right text-white mb-2">
-                                <div class="text-sm opacity-80 mb-1">À partir de</div>
-                                <div class="text-3xl font-black text-primary drop-shadow-sm filter brightness-110">
-                                    {{ hotelStarting.formatted }}
-                                </div>
-                            </div>
-                            <div v-else class="text-right text-white mb-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md">
-                                <div class="text-xs font-bold uppercase tracking-wider opacity-90">Hôtel</div>
-                                <p class="text-sm font-medium leading-snug mt-1">Les tarifs sont affichés par chambre ci-dessous.</p>
-                            </div>
-                            <div class="pointer-events-auto flex gap-3 justify-end">
-                                <Button @click="toggleFavorite" size="icon" variant="secondary" class="rounded-full h-12 w-12 bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md">
-                                    <Heart class="h-5 w-5" :class="{'fill-red-500 text-red-500': isFavorite}" />
-                                </Button>
-                                
-                                <Button @click="shareProperty" size="icon" variant="secondary" class="rounded-full h-12 w-12 bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md">
-                                    <Share2 class="h-5 w-5" />
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <ListingDetailHero
+            :title="property.title"
+            :images="property.images || []"
+            :location="property.fullAddress || property.location"
+            :badge="heroBadge"
+            :price-hint="heroPriceHint"
+            :is-favorite="isFavorite"
+            @back="goBack"
+            @favorite="toggleFavorite"
+            @share="shareProperty"
+            @open="showLightbox"
+        />
 
         <!-- Main Content Area -->
-        <section class="py-16 -mt-8 relative z-30">
+        <section class="relative z-30 py-10 sm:py-14">
             <div class="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
                     
@@ -567,8 +473,11 @@ function onVisitModalClose() {
                   <div>
                     <span class="text-xs text-muted-foreground">À partir de</span>
                     <p class="text-2xl font-black text-primary">
-                      {{ formatCurrency(ch.price, ch.currencyLabel) }}
-                      <span class="text-sm font-semibold text-muted-foreground"> / nuit</span>
+                      <template v-if="resolveHotelRoomPrice(ch) > 0">
+                        {{ formatCurrency(resolveHotelRoomPrice(ch), ch.currencyLabel) }}
+                        <span class="text-sm font-semibold text-muted-foreground"> / nuit</span>
+                      </template>
+                      <template v-else>—</template>
                     </p>
                   </div>
                   <span v-if="ch.priceHeure" class="max-w-[50%] text-right text-xs text-muted-foreground">{{ ch.priceHeure }}</span>
@@ -618,22 +527,6 @@ function onVisitModalClose() {
                          </div>
                      </div>
 
-                     <!-- Gallery Thumbnails -->
-                     <div v-if="property.images.length > 0">
-                         <h2 class="text-2xl font-bold mb-6">Galerie Photos</h2>
-                         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                             <div v-for="(img, idx) in property.images" :key="idx" 
-                                  @click="showLightbox(idx)"
-                                  class="aspect-square rounded-2xl overflow-hidden cursor-pointer hover:opacity-90 transition-opacity relative group"
-                             >
-                                 <img :src="img" class="w-full h-full object-cover" />
-                                 <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
-                                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                      <Maximize class="h-8 w-8 text-white drop-shadow-lg" />
-                                 </div>
-                             </div>
-                         </div>
-                     </div>
                  </div>
 
                  <!-- Right Column (Sticky) -->
@@ -690,15 +583,6 @@ function onVisitModalClose() {
        </section>
         </div>
     </Transition>
-
-      <!-- Lightbox -->
-      <VueEasyLightbox
-        v-if="property"
-        :visible="lightboxVisible"
-        :imgs="lightboxImgs"
-        :index="lightboxIndex"
-        @hide="lightboxVisible = false"
-      />
 
       <!-- Visit Modal -->
       <PropertyVisitModal 

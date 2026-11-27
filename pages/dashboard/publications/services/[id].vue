@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import VueEasyLightbox from 'vue-easy-lightbox'
+import { openPhotoLightbox } from '@/composables/usePhotoLightbox'
 import { 
   ArrowLeft, MapPin, CheckCircle, Maximize, Calendar, 
   Wrench, Star, Mail, Phone, ExternalLink, ShieldCheck,
@@ -104,26 +104,15 @@ const getCategoryName = (id: number) => {
 
 const goBack = () => router.push('/dashboard/publications?tab=services')
 
-// Lightbox
-const visibleRef = ref(false)
-const indexRef = ref(0)
-const currentLightboxImages = ref<string[]>([])
-
 const showImg = (index: number) => {
-    currentLightboxImages.value = service.value?.images || []
-    indexRef.value = index
-    visibleRef.value = true
+    openPhotoLightbox(service.value?.images || [], index)
 }
 
 const showProfileImage = () => {
     if (service.value?.publisher?.avatar) {
-        currentLightboxImages.value = [service.value.publisher.avatar]
-        indexRef.value = 0
-        visibleRef.value = true
+        openPhotoLightbox([service.value.publisher.avatar], 0)
     }
 }
-
-const onHide = () => visibleRef.value = false
 
 </script>
 
@@ -417,14 +406,6 @@ const onHide = () => visibleRef.value = false
             </div>
         </div>
     </div>
-
-    <!-- Lightbox -->
-    <VueEasyLightbox
-      :visible="visibleRef"
-      :imgs="currentLightboxImages"
-      :index="indexRef"
-      @hide="onHide"
-    />
 
   </div>
 </template>

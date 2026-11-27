@@ -11,6 +11,7 @@ import type {
 } from '@/types/property'
 import { ApiEndpoints, joinApi } from '@/utils/apiEndpoints'
 import { byNewest, propertyStamp } from '@/utils/recentFirst'
+import { flattenHotelRoomRows } from '@/utils/hotelStartingPrice'
 
 /** Catégories alignées sur Endpoints.dart (`v1/protected/property/...`) */
 export type PublicationCategory = 'property' | 'terrain' | 'bureau' | 'festive' | 'funeraire' | 'hotel'
@@ -99,7 +100,9 @@ export const usePropertyStore = defineStore('properties', {
         hotelRooms: [] as HotelChambreApi[],
 
         lastFetch: null as Date | null,
-        typesLastFetch: null as Date | null
+        typesLastFetch: null as Date | null,
+        /** Timestamps for short-lived client cache (avoid re-hitting slow APIs on navigation) */
+        sectionFetchedAt: {} as Record<string, number>,
     }),
 
     getters: {
@@ -166,6 +169,15 @@ export const usePropertyStore = defineStore('properties', {
     },
 
     actions: {
+        sectionCacheFresh(key: string, ttlMs = 60_000) {
+            const at = this.sectionFetchedAt[key]
+            return typeof at === 'number' && Date.now() - at < ttlMs
+        },
+
+        markSectionFetched(key: string) {
+            this.sectionFetchedAt[key] = Date.now()
+        },
+
         setProperties(data: PropertyResponse[]) {
             this.properties = byNewest(data, propertyStamp)
             this.lastFetch = new Date()
@@ -191,10 +203,12 @@ export const usePropertyStore = defineStore('properties', {
         },
 
         async fetchTerrains(apiBase: string) {
+            if (this.terrains.length > 0 && this.sectionCacheFresh('terrains')) return
             try {
                 const data = await $fetch<{ terrain: TerrainResponse[] }>(joinApi(apiBase, ApiEndpoints.propertyTerrains), { timeout: 10000 })
                 if (data && data.terrain) {
                     this.terrains = byNewest(data.terrain, propertyStamp)
+                    this.markSectionFetched('terrains')
                 }
             } catch (e) {
                 console.error("Failed fetch terrains", e)
@@ -202,10 +216,12 @@ export const usePropertyStore = defineStore('properties', {
         },
 
         async fetchFuneraires(apiBase: string) {
+            if (this.funeraires.length > 0 && this.sectionCacheFresh('funeraires')) return
             try {
                 const data = await $fetch<{ funeraires: FuneraireResponse[] }>(joinApi(apiBase, ApiEndpoints.propertyFuneraires), { timeout: 10000 })
                 if (data && data.funeraires) {
                     this.funeraires = byNewest(data.funeraires, propertyStamp)
+                    this.markSectionFetched('funeraires')
                 }
             } catch (e) {
                 console.error("Failed fetch funeraires", e)
@@ -213,10 +229,12 @@ export const usePropertyStore = defineStore('properties', {
         },
 
         async fetchFestives(apiBase: string) {
+            if (this.festives.length > 0 && this.sectionCacheFresh('festives')) return
             try {
                 const data = await $fetch<{ festives: FestiveResponse[] }>(joinApi(apiBase, ApiEndpoints.propertyFestives), { timeout: 10000 })
                 if (data && data.festives) {
                     this.festives = byNewest(data.festives, propertyStamp)
+                    this.markSectionFetched('festives')
                 }
             } catch (e) {
                 console.error("Failed fetch festives", e)
@@ -224,38 +242,71 @@ export const usePropertyStore = defineStore('properties', {
         },
 
         async fetchBureaux(apiBase: string) {
+            if (this.bureaux.length > 0 && this.sectionCacheFresh('bureaux')) return
             try {
                 const data = await $fetch<{ bureaux: BureauResponse[] }>(joinApi(apiBase, ApiEndpoints.propertyBureaux), { timeout: 10000 })
                 if (data && data.bureaux) {
                     this.bureaux = byNewest(data.bureaux, propertyStamp)
+                    this.markSectionFetched('bureaux')
                 }
             } catch (e) {
                 console.error("Failed fetch bureaux", e)
             }
         },
 
-        async fetchHotels(apiBase: string) {
+        async fetchHotelRooms(apiBase: string) {
+            if (this.hotelRooms.length > 0 && this.sectionCacheFresh('hotelRooms')) return
             try {
-                const [data, roomsPayload] = await Promise.all([
-                    $fetch<{ data: HotelResponse[] }>(
-                        joinApi(apiBase, ApiEndpoints.propertyHotelsPublic),
-                        { timeout: 10000 }
-                    ),
-                    $fetch<{ data?: HotelChambreApi[] }>(
-                        joinApi(apiBase, ApiEndpoints.propertyHotelRoomsPublic),
-                        { timeout: 10000 }
-                    ).catch(() => ({ data: [] as HotelChambreApi[] })),
-                ])
+                const roomsPayload = await $fetch<unknown>(
+                    joinApi(apiBase, ApiEndpoints.propertyHotelRoomsPublic),
+                    { timeout: 10000 },
+                )
+                this.hotelRooms = flattenHotelRoomRows(roomsPayload).map((room) => ({
+                    id: Number(room.id) || 0,
+                    hotelId: Number(room.hotelId) || 0,
+                    deviseId: room.deviseId ?? undefined,
+                    title: '',
+                    description: '',
+                    price: Number(room.price ?? room.prix ?? room.amount) || 0,
+                    priceHeure:
+                        room.priceHeure != null && room.priceHeure !== ''
+                            ? String(room.priceHeure)
+                            : undefined,
+                    available: room.available ?? undefined,
+                    updatedAt: room.updatedAt ?? undefined,
+                })) as HotelChambreApi[]
+                this.markSectionFetched('hotelRooms')
+            } catch (roomsError) {
+                console.error('Failed fetch hotel rooms', roomsError)
+                this.hotelRooms = []
+            }
+        },
+
+        async fetchHotels(apiBase: string, opts: { includeRooms?: boolean } = {}) {
+            const includeRooms = opts.includeRooms !== false
+            if (this.hotels.length > 0 && this.sectionCacheFresh('hotels') && (!includeRooms || this.sectionCacheFresh('hotelRooms'))) {
+                return
+            }
+            try {
+                const data = await $fetch<{ data: HotelResponse[] }>(
+                    joinApi(apiBase, ApiEndpoints.propertyHotelsPublic),
+                    { timeout: 10000 },
+                )
                 if (data && data.data) {
                     this.hotels = byNewest(data.data, propertyStamp)
+                    this.markSectionFetched('hotels')
                 }
-                this.hotelRooms = Array.isArray(roomsPayload?.data) ? roomsPayload.data : []
+                // Rooms are a second slow call — defer so hotel cards can paint first.
+                if (includeRooms) {
+                    void this.fetchHotelRooms(apiBase)
+                }
             } catch (e) {
                 console.error("Failed fetch hotels", e)
             }
         },
 
         async fetchProperties(apiBase: string) {
+            if (this.properties.length > 0 && this.sectionCacheFresh('properties')) return
             try {
                 const data = await $fetch<{ properties: PropertyResponse[] }>(joinApi(apiBase, ApiEndpoints.properties), {
                     timeout: 15000,
@@ -263,6 +314,7 @@ export const usePropertyStore = defineStore('properties', {
                 if (data && data.properties) {
                     this.properties = byNewest(data.properties, propertyStamp)
                     this.lastFetch = new Date()
+                    this.markSectionFetched('properties')
                 }
             } catch (e) {
                 console.error("Failed fetch properties", e)

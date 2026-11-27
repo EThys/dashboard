@@ -14,6 +14,16 @@ import type {
     PropertyResponse,
 } from '@/types/property'
 import { getPublicTransactionBadgeLabel } from '@/utils/transactionDisplay'
+import { resolveHotelRoomPrice } from '@/utils/hotelStartingPrice'
+import { formatPublicationLabel } from '@/utils/hotelTimeline'
+
+function entityPublicationLabel(
+  createdAt: unknown,
+  images: string[],
+  extraDates: unknown[] = [],
+): string {
+  return formatPublicationLabel({ createdAt, imageUrls: images, extraDates })
+}
 
 /**
  * Get quality indicator for utilities (electricity, water)
@@ -166,9 +176,20 @@ function extractImages(item: AnyPropertyResponse): string[] {
         if (propImages.kitchen) propImages.kitchen.forEach((img: any) => img.publicPath && images.push(img.publicPath))
     }
 
-    // Handle Hotel image
-    if ('hotel' in item && item.hotel.image) {
-        images.push(item.hotel.image)
+    // Handle Hotel image + photos des chambres (`structure[]`)
+    if ('hotel' in item) {
+        if (item.hotel.image) images.push(item.hotel.image)
+        const structure = (item as HotelResponse).structure
+        if (Array.isArray(structure)) {
+            for (const row of structure) {
+                const files = row?.image
+                if (!Array.isArray(files)) continue
+                for (const file of files) {
+                    if (file?.path) images.push(file.path)
+                    if (file?.publicPath) images.push(file.publicPath)
+                }
+            }
+        }
     }
 
     // Remove duplicates and filter empty
@@ -267,11 +288,7 @@ export function normalizeBureau(item: BureauResponse): NormalizedProperty {
             profileImage: item.image
         },
         publisherImage: item.image,
-        createdAt: new Date(item.bureau.createdAt).toLocaleDateString('fr-FR', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        })
+        createdAt: entityPublicationLabel(item.bureau.createdAt, images, [item.bureau.updatedAt])
     }
 }
 
@@ -352,11 +369,7 @@ export function normalizeFestive(item: FestiveResponse): NormalizedProperty {
             profileImage: item.image
         },
         publisherImage: item.image,
-        createdAt: new Date(item.festive.createdAt).toLocaleDateString('fr-FR', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        })
+        createdAt: entityPublicationLabel(item.festive.createdAt, images, [item.festive.updatedAt])
     }
 }
 
@@ -440,11 +453,7 @@ export function normalizeFuneraire(item: FuneraireResponse): NormalizedProperty 
             profileImage: item.image
         },
         publisherImage: item.image,
-        createdAt: new Date(item.funeraire.createdAt).toLocaleDateString('fr-FR', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        })
+        createdAt: entityPublicationLabel(item.funeraire.createdAt, images, [item.funeraire.updatedAt])
     }
 }
 
@@ -523,11 +532,7 @@ export function normalizeTerrain(item: TerrainResponse): NormalizedProperty {
             profileImage: item.image
         },
         publisherImage: item.image,
-        createdAt: new Date(item.terrain.createdAt).toLocaleDateString('fr-FR', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        })
+        createdAt: entityPublicationLabel(item.terrain.createdAt, images, [item.terrain.updatedAt])
     }
 }
 
@@ -547,7 +552,7 @@ function hotelChambresFromApi(item: HotelResponse): NonNullable<NormalizedProper
             hotelId: c.hotelId,
             title: c.title || 'Chambre',
             description: c.description || '',
-            price: Number(c.price) || 0,
+            price: resolveHotelRoomPrice(c),
             priceHeure: c.priceHeure,
             deviseId,
             currencyLabel: deviseId === 1 ? 'CDF' : 'USD',
@@ -638,7 +643,14 @@ export function normalizeHotel(item: HotelResponse): NormalizedProperty {
             profileImage: item.image
         },
         publisherImage: item.image,
-        createdAt: hotelPublicationDate(item)
+        createdAt: entityPublicationLabel(
+            item.hotel.createdAt,
+            images,
+            [
+                item.hotel.updatedAt,
+                ...hotelChambres.flatMap((c) => [c.createdAt, c.updatedAt]),
+            ],
+        )
     }
 }
 
@@ -654,19 +666,6 @@ function hotelAgentName(item: HotelResponse): string {
     const u = raw.user as { username?: string } | undefined
     if (u?.username?.trim()) return u.username.trim()
     return 'Annonceur CasaNayo'
-}
-
-function hotelPublicationDate(item: HotelResponse): string {
-    const h = item.hotel
-    const raw = (h.createdAt || h.updatedAt || '') as string
-    if (!raw) return ''
-    const d = new Date(raw)
-    if (Number.isNaN(d.getTime())) return raw
-    return d.toLocaleDateString('fr-FR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-    })
 }
 
 /**
@@ -745,11 +744,7 @@ export function normalizeStandardProperty(item: PropertyResponse): NormalizedPro
         },
         publisherImage: item.image,
         guarantee: item.property.guarantee,
-        createdAt: new Date(item.property.createdAt).toLocaleDateString('fr-FR', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        })
+        createdAt: entityPublicationLabel(item.property.createdAt, images, [item.property.updatedAt])
     }
 }
 
