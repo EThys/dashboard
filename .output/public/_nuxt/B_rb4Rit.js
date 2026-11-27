@@ -1,0 +1,1 @@
+import{g as e,o as a,c as n,s as o,h as r,aV as c}from"./CGURsIrZ.js";const m=e({__name:"Skeleton",props:{class:{}},setup(l){return(s,p)=>(a(),n("div",{class:o(r(c)("animate-pulse rounded-md bg-gray-200",s.$props.class))},null,2))}});export{m as _};

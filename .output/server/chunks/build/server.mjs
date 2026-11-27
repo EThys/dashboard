@@ -1,10 +1,10 @@
-import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};import { hasInjectionContext, inject, defineComponent, shallowRef, getCurrentInstance, provide, cloneVNode, h, createElementBlock, ref, defineAsyncComponent, computed, unref, shallowReactive, Suspense, Fragment, useSSRContext, createApp, mergeProps, withCtx, createVNode, onErrorCaptured, onServerPrefetch, resolveDynamicComponent, reactive, effectScope, nextTick, getCurrentScope, toRef, isReadonly, toRaw, isRef, isShallow, isReactive } from 'vue';
-import { p as parseURL, n as encodePath, o as decodePath, k as createError$1, q as hasProtocol, r as isScriptProtocol, m as joinURL, w as withQuery, v as klona, x as sanitizeStatusCode, y as getRequestHeader, d as destr, z as isEqual, A as getContext, B as setCookie, C as getCookie, D as deleteCookie, $ as $fetch$1, E as createHooks, F as defu, G as executeAsync } from '../_/nitro.mjs';
-import { u as useSeoMeta$1, p as publicAssetsURL, a as useHead$1, h as headSymbol, b as baseURL } from '../routes/renderer.mjs';
+import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};import { ref, defineComponent, shallowRef, getCurrentInstance, provide, cloneVNode, h, createElementBlock, hasInjectionContext, inject, defineAsyncComponent, computed, unref, shallowReactive, Suspense, Fragment, useSSRContext, createApp, withCtx, createVNode, onErrorCaptured, onServerPrefetch, resolveDynamicComponent, reactive, effectScope, nextTick, mergeProps, getCurrentScope, toRef, isReadonly, toRaw, isRef, isShallow, isReactive } from 'vue';
+import { n as klona, p as parseURL, o as encodePath, q as decodePath, r as hasProtocol, v as isScriptProtocol, m as joinURL, w as withQuery, k as createError$1, x as getRequestHeader, d as destr, y as isEqual, z as sanitizeStatusCode, A as setCookie, B as getCookie, C as deleteCookie, D as getContext, $ as $fetch$1, E as createHooks, F as defu, G as executeAsync } from '../_/nitro.mjs';
+import { u as useSeoMeta$1, a as useHead$1, h as headSymbol, b as baseURL } from '../routes/renderer.mjs';
 import { defineStore, setActivePinia, createPinia, shouldHydrate } from 'pinia';
 import { useRoute as useRoute$1, RouterView, createMemoryHistory, createRouter, START_LOCATION } from 'vue-router';
 import { VueQueryPlugin } from '@tanstack/vue-query';
-import { ssrRenderAttrs, ssrRenderClass, ssrRenderAttr, ssrRenderList, ssrRenderStyle, ssrInterpolate, ssrRenderComponent, ssrRenderSuspense, ssrRenderVNode } from 'vue/server-renderer';
+import { ssrRenderAttrs, ssrRenderComponent, ssrRenderSuspense, ssrRenderVNode } from 'vue/server-renderer';
 import 'node:http';
 import 'node:https';
 import 'node:events';
@@ -631,13 +631,13 @@ const _routes = [
     name: "team",
     path: "/team",
     meta: __nuxt_page_meta$D || {},
-    component: () => import('./team-C4_SVGDd.mjs')
+    component: () => import('./team-C80-PTl6.mjs')
   },
   {
     name: "index",
     path: "/",
     meta: __nuxt_page_meta$C || {},
-    component: () => import('./index-BeeelZED.mjs')
+    component: () => import('./index-IiS0nDeI.mjs')
   },
   {
     name: "legal",
@@ -648,7 +648,7 @@ const _routes = [
     name: "login",
     path: "/login",
     meta: __nuxt_page_meta$B || {},
-    component: () => import('./login-B7O4Z2bX.mjs')
+    component: () => import('./login-C1oGoAVR.mjs')
   },
   {
     name: "terms",
@@ -674,7 +674,7 @@ const _routes = [
   {
     name: "security",
     path: "/security",
-    component: () => import('./security-gAtVdsTP.mjs')
+    component: () => import('./security-DIFxGoYv.mjs')
   },
   {
     name: "test-toast",
@@ -685,25 +685,25 @@ const _routes = [
     name: "agences-id",
     path: "/agences/:id()",
     meta: __nuxt_page_meta$z || {},
-    component: () => import('./_id_-CHj32vPL.mjs')
+    component: () => import('./_id_-DM9kJX19.mjs')
   },
   {
     name: "agences",
     path: "/agences",
     meta: __nuxt_page_meta$y || {},
-    component: () => import('./index-B44XX4dB.mjs')
+    component: () => import('./index-BjnWcBPz.mjs')
   },
   {
     name: "services-id",
     path: "/services/:id()",
     meta: __nuxt_page_meta$x || {},
-    component: () => import('./_id_-VSIexgc-.mjs')
+    component: () => import('./_id_-YRf95Ze1.mjs')
   },
   {
     name: "vacances-id",
     path: "/vacances/:id()",
     meta: __nuxt_page_meta$w || {},
-    component: () => import('./_id_-Ci05Mr5v.mjs')
+    component: () => import('./_id_-Bt8d0kQR.mjs')
   },
   {
     name: "booking-policy",
@@ -714,203 +714,203 @@ const _routes = [
     name: "compte-agences",
     path: "/compte/agences",
     meta: __nuxt_page_meta$v || {},
-    component: () => import('./agences-Cb1eVOf2.mjs')
+    component: () => import('./agences-CtYUjI4R.mjs')
   },
   {
     name: "compte-profile",
     path: "/compte/profile",
-    component: () => import('./profile-Bb-6BxDC.mjs')
+    component: () => import('./profile-DjMTj3wk.mjs')
   },
   {
     name: "register-admin",
     path: "/register/admin",
     meta: __nuxt_page_meta$u || {},
-    component: () => import('./admin-CYHrspqN.mjs')
+    component: () => import('./admin-D4NthQgh.mjs')
   },
   {
     name: "register",
     path: "/register",
     meta: __nuxt_page_meta$t || {},
-    component: () => import('./index-C4wzaMHL.mjs')
+    component: () => import('./index-Ceg9e-TX.mjs')
   },
   {
     name: "services",
     path: "/services",
     meta: __nuxt_page_meta$s || {},
-    component: () => import('./index-Bv9HdTKn.mjs')
+    component: () => import('./index-BpzYrbbK.mjs')
   },
   {
     name: "dashboard",
     path: "/dashboard",
     meta: __nuxt_page_meta$r || {},
-    component: () => import('./index--Audlwmh.mjs')
+    component: () => import('./index-CVD6cIqJ.mjs')
   },
   {
     name: "compte-paiements",
     path: "/compte/paiements",
     meta: __nuxt_page_meta$q || {},
-    component: () => import('./paiements-z7DycF_K.mjs')
+    component: () => import('./paiements-Mh62Rf3G.mjs')
   },
   {
     name: "open-type-id",
     path: "/open/:type()/:id()",
     meta: __nuxt_page_meta$p || {},
-    component: () => import('./_id_-C6u6E-UB.mjs')
+    component: () => import('./_id_-CkYAGGoh.mjs')
   },
   {
     name: "properties",
     path: "/properties",
     meta: __nuxt_page_meta$o || {},
-    component: () => import('./index-BVvKO7Ig.mjs')
+    component: () => import('./index-CimqGt98.mjs')
   },
   {
     name: "compte-abonnement",
     path: "/compte/abonnement",
     meta: __nuxt_page_meta$n || {},
-    component: () => import('./abonnement-BF0OQdOw.mjs')
+    component: () => import('./abonnement-EcpmXr_r.mjs')
   },
   {
     name: "dashboard-agences",
     path: "/dashboard/agences",
     meta: __nuxt_page_meta$m || {},
-    component: () => import('./agences-CLIvFZSX.mjs')
+    component: () => import('./agences-CPlfAg4C.mjs')
   },
   {
     name: "dashboard-payments",
     path: "/dashboard/payments",
     meta: __nuxt_page_meta$l || {},
-    component: () => import('./payments-CbU-ydT7.mjs')
+    component: () => import('./payments-Cby5hq2R.mjs')
   },
   {
     name: "compte-reservations",
     path: "/compte/reservations",
     meta: { ...__nuxt_page_meta$k || {}, ...{ "middleware": ["certification-check"] } },
-    component: () => import('./reservations-DpJIokEF.mjs')
+    component: () => import('./reservations-CJKub3wj.mjs')
   },
   {
     name: "compte-notifications",
     path: "/compte/notifications",
     meta: __nuxt_page_meta$j || {},
-    component: () => import('./notifications-C8eETgXs.mjs')
+    component: () => import('./notifications-IGlkXoNL.mjs')
   },
   {
     name: "dashboard-publicites",
     path: "/dashboard/publicites",
     meta: __nuxt_page_meta$i || {},
-    component: () => import('./publicites-DXFK_v90.mjs')
+    component: () => import('./publicites-DC_zNY1X.mjs')
   },
   {
     name: "dashboard-users-id",
     path: "/dashboard/users/:id()",
     meta: __nuxt_page_meta$h || {},
-    component: () => import('./_id_-wc11Gv8L.mjs')
+    component: () => import('./_id_-BhIRevp0.mjs')
   },
   {
     name: "compte-sollicitations",
     path: "/compte/sollicitations",
     meta: { ...__nuxt_page_meta$g || {}, ...{ "middleware": ["certification-check"] } },
-    component: () => import('./sollicitations-DtnXLB6Y.mjs')
+    component: () => import('./sollicitations-9LV6Z5j_.mjs')
   },
   {
     name: "dashboard-hotel",
     path: "/dashboard/hotel",
     meta: __nuxt_page_meta$f || {},
-    component: () => import('./index-CXT4CGfC.mjs')
+    component: () => import('./index-BCfvAKnd.mjs')
   },
   {
     name: "dashboard-users",
     path: "/dashboard/users",
     meta: __nuxt_page_meta$e || {},
-    component: () => import('./index-DlWkI5Wb.mjs')
+    component: () => import('./index-CfF-BczW.mjs')
   },
   {
     name: "properties-id",
     path: "/properties/:id()",
     meta: __nuxt_page_meta$d || {},
-    component: () => import('./index-CpBx7d37.mjs')
+    component: () => import('./index-D1WhJa4L.mjs')
   },
   {
     name: "dashboard-statistiques",
     path: "/dashboard/statistiques",
     meta: __nuxt_page_meta$c || {},
-    component: () => import('./statistiques-CxgOnaGC.mjs')
+    component: () => import('./statistiques-CG17TIGP.mjs')
   },
   {
     name: "dashboard-my-reservations",
     path: "/dashboard/my-reservations",
     meta: { ...__nuxt_page_meta$b || {}, ...{ "middleware": ["certification-check"] } },
-    component: () => import('./my-reservations-v00roJXm.mjs')
+    component: () => import('./my-reservations-0s9jkqMC.mjs')
   },
   {
     name: "dashboard-hotel-hotels-new",
     path: "/dashboard/hotel/hotels/new",
     meta: __nuxt_page_meta$a || {},
-    component: () => import('./new-CDGMsTZk.mjs')
+    component: () => import('./new-C2-6ZUa0.mjs')
   },
   {
     name: "dashboard-my-solicitations",
     path: "/dashboard/my-solicitations",
     meta: __nuxt_page_meta$9 || {},
-    component: () => import('./my-solicitations-CrZq5Q5U.mjs')
+    component: () => import('./my-solicitations-P31UMl26.mjs')
   },
   {
     name: "dashboard-hotel-hotels-id",
     path: "/dashboard/hotel/hotels/:id()",
     meta: __nuxt_page_meta$8 || {},
-    component: () => import('./_id_-B55VSS1Y.mjs')
+    component: () => import('./_id_-pcZ_-1o1.mjs')
   },
   {
     name: "compte-certification-requise",
     path: "/compte/certification-requise",
-    component: () => import('./certification-requise-PAtwWErY.mjs')
+    component: () => import('./certification-requise-BeEJClou.mjs')
   },
   {
     name: "dashboard-hotel-hotels",
     path: "/dashboard/hotel/hotels",
     meta: __nuxt_page_meta$7 || {},
-    component: () => import('./index-B4gd0VIz.mjs')
+    component: () => import('./index-D-8HnQkO.mjs')
   },
   {
     name: "dashboard-hotel-reservations",
     path: "/dashboard/hotel/reservations",
     meta: __nuxt_page_meta$6 || {},
-    component: () => import('./reservations-ttX9rAlw.mjs')
+    component: () => import('./reservations-BYmiy5Dm.mjs')
   },
   {
     name: "dashboard-publications",
     path: "/dashboard/publications",
     meta: __nuxt_page_meta$5 || {},
-    component: () => import('./index-DJYpr9H7.mjs')
+    component: () => import('./index-D1TxKcOI.mjs')
   },
   {
     name: "dashboard-certification",
     path: "/dashboard/certification",
     meta: __nuxt_page_meta$4 || {},
-    component: () => import('./index-CStIzO27.mjs')
+    component: () => import('./index-B1qJ_tum.mjs')
   },
   {
     name: "dashboard-publications-hotels-id",
     path: "/dashboard/publications/hotels/:id()",
     meta: __nuxt_page_meta$3 || {},
-    component: () => import('./_id_-BOZV_Cbv.mjs')
+    component: () => import('./_id_-BARrTiE0.mjs')
   },
   {
     name: "dashboard-publications-services-id",
     path: "/dashboard/publications/services/:id()",
     meta: __nuxt_page_meta$2 || {},
-    component: () => import('./_id_-B91uf5L5.mjs')
+    component: () => import('./_id_-C4B5FdXH.mjs')
   },
   {
     name: "properties-id-chambres-chambreId",
     path: "/properties/:id()/chambres/:chambreId()",
     meta: __nuxt_page_meta$1 || {},
-    component: () => import('./_chambreId_-BqEiMTN8.mjs')
+    component: () => import('./_chambreId_-D-NfS-HP.mjs')
   },
   {
     name: "dashboard-publications-properties-id",
     path: "/dashboard/publications/properties/:id()",
     meta: __nuxt_page_meta || {},
-    component: () => import('./_id_-5nUS2Vzr.mjs')
+    component: () => import('./_id_-D3kAa5sp.mjs')
   }
 ];
 const _wrapInTransition = (props, children) => {
@@ -1379,6 +1379,156 @@ function timeOf(value) {
   const time = new Date(String(value)).getTime();
   return Number.isFinite(time) ? time : 0;
 }
+function getCurrencyLabel(code) {
+  const labels = {
+    "USD": "Dollars américains",
+    "FC": "Franc congolais",
+    "CDF": "Franc congolais"
+  };
+  return labels[code] || code;
+}
+function getCurrencyInfo(code) {
+  const info = {
+    "USD": {
+      symbol: "$",
+      label: "Dollars américains",
+      position: "after"
+    },
+    "FC": {
+      symbol: "FC",
+      label: "Franc congolais",
+      position: "after"
+    },
+    "CDF": {
+      symbol: "FC",
+      label: "Franc congolais",
+      position: "after"
+    }
+  };
+  return info[code] || {
+    symbol: code,
+    label: code,
+    position: "after"
+  };
+}
+function formatCurrency(amount, currencyCode) {
+  if (amount === null || amount === void 0 || amount === "") {
+    const info2 = getCurrencyInfo(currencyCode);
+    return info2.position === "before" ? `${info2.symbol}0` : `0${info2.symbol}`;
+  }
+  const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
+  if (isNaN(numAmount)) {
+    const info2 = getCurrencyInfo(currencyCode);
+    return info2.position === "before" ? `${info2.symbol}0` : `0${info2.symbol}`;
+  }
+  const formattedAmount = numAmount.toLocaleString("fr-FR");
+  const info = getCurrencyInfo(currencyCode);
+  if (info.position === "before") {
+    return `${info.symbol}${formattedAmount}`;
+  } else {
+    return `${formattedAmount}${info.symbol}`;
+  }
+}
+function parseLooseAmount(raw) {
+  if (raw == null || raw === "") return NaN;
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
+  const text = String(raw).trim();
+  if (!text) return NaN;
+  const direct = Number(text.replace(/\s/g, "").replace(",", "."));
+  if (Number.isFinite(direct) && direct > 0) return direct;
+  const match = text.match(/(\d+(?:[.,]\d+)?)/);
+  if (!match) return NaN;
+  const parsed = Number(match[1].replace(",", "."));
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+function resolveHotelRoomPrice(room) {
+  const primary = parseLooseAmount(room.price ?? room.prix ?? room.amount);
+  if (Number.isFinite(primary) && primary > 0) return primary;
+  const fromHeure = parseLooseAmount(room.priceHeure);
+  if (Number.isFinite(fromHeure) && fromHeure > 0) return fromHeure;
+  return Number.isFinite(primary) ? primary : 0;
+}
+function roomAmount(room) {
+  const amount = resolveHotelRoomPrice(room);
+  return amount > 0 ? amount : NaN;
+}
+function flattenHotelRoomRows(payload) {
+  if (!payload) return [];
+  const root = payload;
+  const list = Array.isArray(payload) ? payload : Array.isArray(root.data) ? root.data : Array.isArray(root.chambres) ? root.chambres : Array.isArray(root.chambre) ? root.chambre : Array.isArray(root.items) ? root.items : [];
+  const out = [];
+  for (const row of list) {
+    if (!row || typeof row !== "object") continue;
+    const rec = row;
+    const nested = rec.chambre && typeof rec.chambre === "object" ? rec.chambre : null;
+    const merged = { ...rec, ...nested || {} };
+    const hotelId = Number(
+      merged.hotelId ?? merged.hotel_id ?? rec.hotelId ?? nested?.hotelId ?? nested?.hotel_id
+    );
+    const id = Number(merged.id);
+    out.push({
+      id: Number.isFinite(id) ? id : void 0,
+      hotelId: Number.isFinite(hotelId) ? hotelId : void 0,
+      price: merged.price ?? merged.prix ?? merged.amount,
+      prix: merged.prix,
+      amount: merged.amount,
+      priceHeure: typeof merged.priceHeure === "string" || typeof merged.priceHeure === "number" ? merged.priceHeure : void 0,
+      deviseId: typeof merged.deviseId === "number" ? merged.deviseId : Number(merged.deviseId ?? merged.devise_id) || void 0,
+      updatedAt: typeof merged.updatedAt === "string" ? merged.updatedAt : void 0,
+      available: typeof merged.available === "boolean" ? merged.available : void 0
+    });
+  }
+  return out;
+}
+function roomsFromHotelStructure(structure) {
+  if (!Array.isArray(structure)) return [];
+  return flattenHotelRoomRows(
+    structure.map((row) => {
+      if (!row || typeof row !== "object") return row;
+      const r = row;
+      return r.chambre ? r : { chambre: r };
+    })
+  );
+}
+function lowestHotelRoomOffer(rooms) {
+  const priced = rooms.filter((room2) => {
+    const amount2 = roomAmount(room2);
+    return Number.isFinite(amount2) && amount2 > 0;
+  });
+  if (!priced.length) return null;
+  const available = priced.filter((room2) => room2.available !== false);
+  const pool = available.length ? available : priced;
+  pool.sort((a, b) => {
+    const byPrice = roomAmount(a) - roomAmount(b);
+    if (byPrice !== 0) return byPrice;
+    return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+  });
+  const room = pool[0];
+  const amount = roomAmount(room);
+  const currencyCode = room.deviseId === 1 ? "CDF" : "USD";
+  const formatted = formatCurrency(amount, currencyCode);
+  return {
+    amount,
+    currencyCode,
+    formatted,
+    label: `À partir de ${formatted}`
+  };
+}
+function collectHotelRoomsForOffer(structure, catalog, hotelId) {
+  const embedded = roomsFromHotelStructure(structure);
+  const listed = catalog.filter((room) => Number(room.hotelId) === Number(hotelId));
+  if (!embedded.length) return listed;
+  if (!listed.length) return embedded;
+  const byId = /* @__PURE__ */ new Map();
+  for (const room of [...embedded, ...listed]) {
+    const key = room.id != null ? `id:${room.id}` : `p:${roomAmount(room)}:${room.deviseId}`;
+    const prev = byId.get(key);
+    if (!prev || roomAmount(room) > 0 && !(roomAmount(prev) > 0)) {
+      byId.set(key, room);
+    }
+  }
+  return [...byId.values()];
+}
 function publicationEnableUrl(apiBase, category, id) {
   switch (category) {
     case "property":
@@ -1455,7 +1605,9 @@ const usePropertyStore = defineStore("properties", {
     hotels: [],
     hotelRooms: [],
     lastFetch: null,
-    typesLastFetch: null
+    typesLastFetch: null,
+    /** Timestamps for short-lived client cache (avoid re-hitting slow APIs on navigation) */
+    sectionFetchedAt: {}
   }),
   getters: {
     getPropertyById: (state) => (id, kind) => {
@@ -1501,6 +1653,13 @@ const usePropertyStore = defineStore("properties", {
     getHotels: (state) => state.hotels
   },
   actions: {
+    sectionCacheFresh(key, ttlMs = 6e4) {
+      const at = this.sectionFetchedAt[key];
+      return typeof at === "number" && Date.now() - at < ttlMs;
+    },
+    markSectionFetched(key) {
+      this.sectionFetchedAt[key] = Date.now();
+    },
     setProperties(data) {
       this.properties = byNewest(data, propertyStamp);
       this.lastFetch = /* @__PURE__ */ new Date();
@@ -1521,66 +1680,100 @@ const usePropertyStore = defineStore("properties", {
       }
     },
     async fetchTerrains(apiBase) {
+      if (this.terrains.length > 0 && this.sectionCacheFresh("terrains")) return;
       try {
         const data = await $fetch(joinApi(apiBase, ApiEndpoints.propertyTerrains), { timeout: 1e4 });
         if (data && data.terrain) {
           this.terrains = byNewest(data.terrain, propertyStamp);
+          this.markSectionFetched("terrains");
         }
       } catch (e) {
         console.error("Failed fetch terrains", e);
       }
     },
     async fetchFuneraires(apiBase) {
+      if (this.funeraires.length > 0 && this.sectionCacheFresh("funeraires")) return;
       try {
         const data = await $fetch(joinApi(apiBase, ApiEndpoints.propertyFuneraires), { timeout: 1e4 });
         if (data && data.funeraires) {
           this.funeraires = byNewest(data.funeraires, propertyStamp);
+          this.markSectionFetched("funeraires");
         }
       } catch (e) {
         console.error("Failed fetch funeraires", e);
       }
     },
     async fetchFestives(apiBase) {
+      if (this.festives.length > 0 && this.sectionCacheFresh("festives")) return;
       try {
         const data = await $fetch(joinApi(apiBase, ApiEndpoints.propertyFestives), { timeout: 1e4 });
         if (data && data.festives) {
           this.festives = byNewest(data.festives, propertyStamp);
+          this.markSectionFetched("festives");
         }
       } catch (e) {
         console.error("Failed fetch festives", e);
       }
     },
     async fetchBureaux(apiBase) {
+      if (this.bureaux.length > 0 && this.sectionCacheFresh("bureaux")) return;
       try {
         const data = await $fetch(joinApi(apiBase, ApiEndpoints.propertyBureaux), { timeout: 1e4 });
         if (data && data.bureaux) {
           this.bureaux = byNewest(data.bureaux, propertyStamp);
+          this.markSectionFetched("bureaux");
         }
       } catch (e) {
         console.error("Failed fetch bureaux", e);
       }
     },
-    async fetchHotels(apiBase) {
+    async fetchHotelRooms(apiBase) {
+      if (this.hotelRooms.length > 0 && this.sectionCacheFresh("hotelRooms")) return;
       try {
-        const [data, roomsPayload] = await Promise.all([
-          $fetch(
-            joinApi(apiBase, ApiEndpoints.propertyHotelsPublic),
-            { timeout: 1e4 }
-          ),
-          $fetch(
-            joinApi(apiBase, ApiEndpoints.propertyHotelRoomsPublic),
-            { timeout: 1e4 }
-          ).catch(() => ({ data: [] }))
-        ]);
+        const roomsPayload = await $fetch(
+          joinApi(apiBase, ApiEndpoints.propertyHotelRoomsPublic),
+          { timeout: 1e4 }
+        );
+        this.hotelRooms = flattenHotelRoomRows(roomsPayload).map((room) => ({
+          id: Number(room.id) || 0,
+          hotelId: Number(room.hotelId) || 0,
+          deviseId: room.deviseId ?? void 0,
+          title: "",
+          description: "",
+          price: Number(room.price ?? room.prix ?? room.amount) || 0,
+          priceHeure: room.priceHeure != null && room.priceHeure !== "" ? String(room.priceHeure) : void 0,
+          available: room.available ?? void 0,
+          updatedAt: room.updatedAt ?? void 0
+        }));
+        this.markSectionFetched("hotelRooms");
+      } catch (roomsError) {
+        console.error("Failed fetch hotel rooms", roomsError);
+        this.hotelRooms = [];
+      }
+    },
+    async fetchHotels(apiBase, opts = {}) {
+      const includeRooms = opts.includeRooms !== false;
+      if (this.hotels.length > 0 && this.sectionCacheFresh("hotels") && (!includeRooms || this.sectionCacheFresh("hotelRooms"))) {
+        return;
+      }
+      try {
+        const data = await $fetch(
+          joinApi(apiBase, ApiEndpoints.propertyHotelsPublic),
+          { timeout: 1e4 }
+        );
         if (data && data.data) {
           this.hotels = byNewest(data.data, propertyStamp);
+          this.markSectionFetched("hotels");
         }
-        this.hotelRooms = Array.isArray(roomsPayload?.data) ? roomsPayload.data : [];
+        if (includeRooms) {
+          void this.fetchHotelRooms(apiBase);
+        }
       } catch (e) {
         console.error("Failed fetch hotels", e);
       }
     },
     async fetchProperties(apiBase) {
+      if (this.properties.length > 0 && this.sectionCacheFresh("properties")) return;
       try {
         const data = await $fetch(joinApi(apiBase, ApiEndpoints.properties), {
           timeout: 15e3
@@ -1588,6 +1781,7 @@ const usePropertyStore = defineStore("properties", {
         if (data && data.properties) {
           this.properties = byNewest(data.properties, propertyStamp);
           this.lastFetch = /* @__PURE__ */ new Date();
+          this.markSectionFetched("properties");
         }
       } catch (e) {
         console.error("Failed fetch properties", e);
@@ -2151,7 +2345,7 @@ const globalMiddleware = [
   manifest_45route_45rule
 ];
 const namedMiddleware = {
-  "certification-check": () => import('./certification-check-_u3NUy8a.mjs')
+  "certification-check": () => import('./certification-check-DhRi1MBF.mjs')
 };
 const plugin$1 = /* @__PURE__ */ defineNuxtPlugin({
   name: "nuxt:router",
@@ -2498,9 +2692,9 @@ const plugins = [
   vue_query_GNtWx11mSO94O_Ctd2OG8SaawZMBzi1ne17Edj_iIOc
 ];
 const layouts = {
-  dashboard: defineAsyncComponent(() => import('./dashboard-UijOU6co.mjs').then((m) => m.default || m)),
-  default: defineAsyncComponent(() => import('./default-Drm-pLV7.mjs').then((m) => m.default || m)),
-  empty: defineAsyncComponent(() => import('./empty-Cmv-baDf.mjs').then((m) => m.default || m))
+  dashboard: defineAsyncComponent(() => import('./dashboard-DhO-RDEf.mjs').then((m) => m.default || m)),
+  default: defineAsyncComponent(() => import('./default-6tm0-xHU.mjs').then((m) => m.default || m)),
+  empty: defineAsyncComponent(() => import('./empty-Cf3_VTIZ.mjs').then((m) => m.default || m))
 };
 const routeRulesMatcher = _routeRulesMatcher;
 const LayoutLoader = defineComponent({
@@ -2714,50 +2908,10 @@ function normalizeSlot(slot, data) {
   const slotContent = slot(data);
   return slotContent.length === 1 ? h(slotContent[0]) : h(Fragment, void 0, slotContent);
 }
-const _imports_0 = publicAssetsURL("/logoCasa.png");
-const _sfc_main$3 = /* @__PURE__ */ defineComponent({
-  __name: "CasaLoader",
-  __ssrInlineRender: true,
-  props: {
-    size: {}
-  },
-  setup(__props) {
-    const props = __props;
-    const sizeClasses = {
-      sm: "w-12 h-12",
-      md: "w-24 h-24",
-      lg: "w-32 h-32",
-      xl: "w-48 h-48"
-    };
-    const currentSize = computed(() => props.size || "md");
-    return (_ctx, _push, _parent, _attrs) => {
-      _push(`<div${ssrRenderAttrs(mergeProps({ class: "flex flex-col items-center justify-center gap-10" }, _attrs))} data-v-6bd0729b><div class="${ssrRenderClass(["relative flex items-center justify-center", sizeClasses[unref(currentSize)]])}" data-v-6bd0729b><div class="absolute inset-[-40%] rounded-full bg-primary/5 blur-[60px] animate-[pulse_4s_ease-in-out_infinite]" data-v-6bd0729b></div><div class="absolute inset-[-20%] animate-[spin_8s_linear_infinite]" data-v-6bd0729b><div class="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-primary/40 blur-[1px]" data-v-6bd0729b></div><div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary/20 blur-[1px]" data-v-6bd0729b></div></div><div class="absolute inset-[-25%] animate-[spin_12s_linear_infinite_reverse]" data-v-6bd0729b><div class="absolute top-1/2 left-0 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary/30 blur-[1px]" data-v-6bd0729b></div><div class="absolute top-1/2 right-0 -translate-y-1/2 w-2 h-2 rounded-full bg-primary/10 blur-[1px]" data-v-6bd0729b></div></div><div class="absolute inset-0 rounded-full border-[1px] border-primary/5" data-v-6bd0729b></div><div class="absolute inset-0 rounded-full border-t-[3px] border-primary/60 animate-[spin_2s_cubic_bezier(0.4,0,0.2,1)_infinite]" data-v-6bd0729b></div><div class="absolute inset-4 rounded-full border-[1px] border-primary/5" data-v-6bd0729b></div><div class="absolute inset-4 rounded-full border-r-[2px] border-primary/40 animate-[spin_3s_linear_infinite_reverse]" data-v-6bd0729b></div><div class="absolute inset-8 rounded-full border-[1px] border-primary/5" data-v-6bd0729b></div><div class="absolute inset-8 rounded-full border-l-[2px] border-primary/20 animate-[spin_1.5s_ease-in-out_infinite]" data-v-6bd0729b></div><div class="absolute inset-0 flex items-center justify-center p-4" data-v-6bd0729b><div class="relative w-full h-full flex items-center justify-center" data-v-6bd0729b><div class="animate-[float_3s_ease-in-out_infinite]" data-v-6bd0729b><img${ssrRenderAttr("src", _imports_0)} alt="CasaNayo" class="w-full h-full object-contain filter drop-shadow-[0_0_15px_rgba(27,67,50,0.4)] transition-all duration-700 hover:scale-110" data-v-6bd0729b></div><div class="absolute inset-0 overflow-hidden rounded-full pointer-events-none" data-v-6bd0729b><div class="absolute -inset-full bg-gradient-to-tr from-transparent via-white/20 to-transparent rotate-45 animate-[shine_3s_infinite]" data-v-6bd0729b></div></div></div></div></div><div class="flex flex-col items-center gap-3" data-v-6bd0729b><div class="relative" data-v-6bd0729b><span class="text-2xl font-black text-primary tracking-[0.3em] uppercase flex overflow-hidden" data-v-6bd0729b><!--[-->`);
-      ssrRenderList("CASANAYO", (char, i) => {
-        _push(`<span class="animate-[slide-up_0.5s_ease-out_forwards]" style="${ssrRenderStyle({ animationDelay: `${i * 0.05}s` })}" data-v-6bd0729b>${ssrInterpolate(char)}</span>`);
-      });
-      _push(`<!--]--></span><div class="absolute -bottom-1 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary/40 to-transparent scale-x-0 animate-[scale-x_1s_ease-out_forwards_0.5s]" data-v-6bd0729b></div></div><div class="flex gap-2" data-v-6bd0729b><div class="w-1 w-1 bg-primary/40 rounded-full animate-loader-dot-1" data-v-6bd0729b></div><div class="w-1 w-1 bg-primary/40 rounded-full animate-loader-dot-2" data-v-6bd0729b></div><div class="w-1 w-1 bg-primary/40 rounded-full animate-loader-dot-3" data-v-6bd0729b></div></div></div></div>`);
-    };
-  }
-});
-const _export_sfc = (sfc, props) => {
-  const target = sfc.__vccOpts || sfc;
-  for (const [key, val] of props) {
-    target[key] = val;
-  }
-  return target;
-};
-const _sfc_setup$3 = _sfc_main$3.setup;
-_sfc_main$3.setup = (props, ctx) => {
-  const ssrContext = useSSRContext();
-  (ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/ui/CasaLoader.vue");
-  return _sfc_setup$3 ? _sfc_setup$3(props, ctx) : void 0;
-};
-const CasaLoader = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["__scopeId", "data-v-6bd0729b"]]);
 const _sfc_main$2 = /* @__PURE__ */ defineComponent({
   __name: "app",
   __ssrInlineRender: true,
   setup(__props) {
-    const isInitialLoading = ref(true);
     useHead({
       link: [{ rel: "preload", as: "image", href: "/logoCasa.png" }]
     });
@@ -2766,13 +2920,6 @@ const _sfc_main$2 = /* @__PURE__ */ defineComponent({
       const _component_NuxtPage = __nuxt_component_1;
       const _component_ClientOnly = __nuxt_component_0$1;
       _push(`<div${ssrRenderAttrs(_attrs)}>`);
-      if (unref(isInitialLoading)) {
-        _push(`<div class="fixed inset-0 z-[9999] flex items-center justify-center bg-white dark:bg-slate-950">`);
-        _push(ssrRenderComponent(CasaLoader, { size: "lg" }, null, _parent));
-        _push(`</div>`);
-      } else {
-        _push(`<!---->`);
-      }
       _push(ssrRenderComponent(_component_NuxtLayout, null, {
         default: withCtx((_, _push2, _parent2, _scopeId) => {
           if (_push2) {
@@ -2810,8 +2957,8 @@ const _sfc_main$1 = {
     const statusText = _error.statusMessage ?? (is404 ? "Page Not Found" : "Internal Server Error");
     const description = _error.message || _error.toString();
     const stack = void 0;
-    const _Error404 = defineAsyncComponent(() => import('./error-404-B9kbXdEm.mjs'));
-    const _Error = defineAsyncComponent(() => import('./error-500-D0nTrW7Q.mjs'));
+    const _Error404 = defineAsyncComponent(() => import('./error-404-DtxOnu-5.mjs'));
+    const _Error = defineAsyncComponent(() => import('./error-500-DjdhFR_y.mjs'));
     const ErrorTemplate = is404 ? _Error404 : _Error;
     return (_ctx, _push, _parent, _attrs) => {
       _push(ssrRenderComponent(unref(ErrorTemplate), mergeProps({ status: unref(status), statusText: unref(statusText), statusCode: unref(status), statusMessage: unref(statusText), description: unref(description), stack: unref(stack) }, _attrs), null, _parent));
@@ -2892,5 +3039,5 @@ let entry;
 }
 const entry_default = ((ssrContext) => entry(ssrContext));
 
-export { ApiEndpoints as A, defineNuxtRouteMiddleware as B, MIGRATION_API_ORIGIN as M, _export_sfc as _, useRouter as a, useNuxtApp as b, useRuntimeConfig as c, nuxtLinkDefaults as d, entry_default as default, encodeRoutePath as e, usePropertyStore as f, useServiceStore as g, byNewest as h, useSeoMeta as i, joinApi as j, asyncDataDefaults as k, createError as l, useAuthStore as m, navigateTo as n, useRoute as o, propertyStamp as p, _imports_0 as q, resolveRouteObject as r, serviceStamp as s, fetchDefaults as t, useHead as u, useRequestFetch as v, compareNewest as w, useMembersStore as x, __nuxt_component_0$1 as y, useCookie as z };
+export { ApiEndpoints as A, compareNewest as B, useMembersStore as C, useCookie as D, defineNuxtRouteMiddleware as E, MIGRATION_API_ORIGIN as M, __nuxt_component_0$1 as _, useRouter as a, useNuxtApp as b, useRuntimeConfig as c, nuxtLinkDefaults as d, entry_default as default, encodeRoutePath as e, usePropertyStore as f, useServiceStore as g, byNewest as h, getCurrencyLabel as i, joinApi as j, formatCurrency as k, collectHotelRoomsForOffer as l, lowestHotelRoomOffer as m, navigateTo as n, useSeoMeta as o, propertyStamp as p, asyncDataDefaults as q, resolveRouteObject as r, serviceStamp as s, createError as t, useHead as u, resolveHotelRoomPrice as v, useAuthStore as w, useRoute as x, fetchDefaults as y, useRequestFetch as z };
 //# sourceMappingURL=server.mjs.map

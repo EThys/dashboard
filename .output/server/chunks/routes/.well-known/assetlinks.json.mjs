@@ -10,6 +10,7 @@ import 'node:url';
 
 const assetlinks_json = defineEventHandler((event) => {
   setHeader(event, "Content-Type", "application/json");
+  setHeader(event, "Cache-Control", "public, max-age=300");
   return [
     {
       relation: ["delegate_permission/common.handle_all_urls"],

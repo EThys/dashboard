@@ -10,13 +10,16 @@ import 'node:url';
 
 const appleAppSiteAssociation = defineEventHandler((event) => {
   setHeader(event, "Content-Type", "application/json");
+  setHeader(event, "Cache-Control", "public, max-age=300");
   return {
     applinks: {
       apps: [],
       details: [
         {
           appID: "869X37PW2M.com.casa.casa.casa",
-          paths: ["/open/*", "/open/*/*"]
+          paths: ["/open/*", "/open/*/*"],
+          appIDs: ["869X37PW2M.com.casa.casa.casa"],
+          components: [{ "/": "/open/*" }, { "/": "/open/*/*" }]
         }
       ]
     }

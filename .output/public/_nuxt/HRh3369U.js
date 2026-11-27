@@ -1,0 +1,1 @@
+import{g as a,o as r,c as n,s as t,h as l,aV as c,aX as p}from"./CGURsIrZ.js";const d=["for"],m=a({__name:"Label",props:{for:{},class:{}},setup(s){const e=s;return(o,f)=>(r(),n("label",{for:e.for,class:t(l(c)("text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",e.class))},[p(o.$slots,"default")],10,d))}});export{m as _};

@@ -1,0 +1,1 @@
+import{bl as i,W as r,$ as a}from"./CGURsIrZ.js";const s=i((t,o)=>{const e=r();if(e.isAuthenticated&&e.user&&!e.user.certified&&t.path!=="/compte/certification-requise"&&t.path!=="/login")return a("/compte/certification-requise")});export{s as default};
